@@ -45,6 +45,16 @@
     width: auto; /* Adjust width as needed, or make it dynamic */
     min-width: 100%; /* Ensure it's at least as wide as the control */
   }
+
+  .invoice-item input[name$="-quantity"] {
+    min-width: 90px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .invoice-item .form-control.quantity-input {
+    min-height: calc(1.5em + 0.75rem + 2px);
+  }
 </style>
 
 <!-- Include Tom Select CSS -->
@@ -126,12 +136,17 @@
              </div>
             </div>
             <div class="row g-3 mb-3">
-              <div class="col-md-6">
+              <div class="col-md-4">
+                <label for="{{ form.branch.id_for_label }}" class="form-label">الفرع</label>
+                {{ form.branch }}
+                {% if form.branch.errors %}<div class="invalid-feedback d-block">{{ form.branch.errors|striptags }}</div>{% endif %}
+              </div>
+              <div class="col-md-4">
                 <label for="{{ form.payment_method.id_for_label }}" class="form-label">طريقة الدفع</label>
                 {{ form.payment_method }}
                 {% if form.payment_method.errors %}<div class="invalid-feedback d-block">{{ form.payment_method.errors|striptags }}</div>{% endif %}
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <label for="{{ form.invoice_date.id_for_label }}" class="form-label">تاريخ الفاتورة</label>
                 {{ form.invoice_date }}
                 {% if form.invoice_date.errors %}<div class="invalid-feedback d-block">{{ form.invoice_date.errors|striptags }}</div>{% endif %}
@@ -490,6 +505,12 @@ document.addEventListener('DOMContentLoaded', function() {
         discountInputEl.addEventListener('input', updateSummary);
     }
 
+    invoiceItemsTbody.querySelectorAll('input[name$="-quantity"]').forEach(input => {
+        if (!input.value) {
+            input.value = "1.00";
+        }
+    });
+
     // Listener for remove button clicks (delegated)
     invoiceItemsTbody.addEventListener('click', function(event) {
         // Use closest to target the button even if the icon is clicked
@@ -506,55 +527,17 @@ document.addEventListener('DOMContentLoaded', function() {
     // --- Remove Row Handling ---
     function handleRemoveRow(row) {
         const deleteCheckbox = row.querySelector('input[name$="-DELETE"]');
-        const productSelect = row.querySelector('select[name$="-product"]');
-        const instanceId = productSelect ? (productSelect.id || `${productSelect.name}_ts`) : null;
-
-        // Destroy Tom Select instance if it exists
-        if (instanceId && tomSelectInstances[instanceId]) {
-            // console.log('Destroying TomSelect for:', instanceId);
-            tomSelectInstances[instanceId].destroy();
-            delete tomSelectInstances[instanceId]; // Remove from tracking
-        } else if (productSelect && productSelect.tomselect) {
-             // Fallback if not tracked correctly
-            // console.warn('Destroying untracked TomSelect instance for row:', row);
-             productSelect.tomselect.destroy();
+        if (!deleteCheckbox) {
+            row.remove();
+            updateSummary();
+            return;
         }
 
-
-        // Check if the row corresponds to an existing object (has an ID input with a value)
-        // or if it's a new row (ID input is missing or has no value)
-        const idInput = row.querySelector(`input[name^="${formsetPrefix}-"][name$="-id"]`);
-        const isExistingRow = idInput && idInput.value;
-
-        if (deleteCheckbox) {
-            if (isExistingRow) {
-                // Mark existing row for deletion, hide it
-                deleteCheckbox.checked = true;
-                row.style.display = 'none'; // Hide the row visually
-                 // Trigger change event manually if needed by other listeners (usually not necessary for DELETE)
-                 // deleteCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
-                 // console.log("Marked existing row for deletion:", row);
-            } else {
-                // New row, remove it completely from the DOM
-                 // console.log("Removing new row from DOM:", row);
-                row.remove();
-                // Decrement total forms count? Django handles this well if we *don't* change TOTAL_FORMS for removed *new* rows.
-                // Renumbering might be needed if Django expects sequential prefixes without gaps.
-                // renumberForms(); // Uncomment if renumbering is absolutely necessary
-            }
-        } else {
-            // Fallback: If no DELETE checkbox, just remove the row visually
-             // console.warn("No DELETE checkbox found, removing row from DOM:", row);
-             row.remove();
-             // renumberForms(); // Uncomment if needed
-        }
+        deleteCheckbox.checked = true;
+        row.style.display = 'none';
 
         // Update calculations after marking for deletion or removing
         updateSummary();
-
-        // Optional: Renumber forms if your backend requires it strictly (can be complex)
-        // If uncommented, ensure renumberForms works correctly with potentially destroyed TomSelect fields
-        // renumberForms();
     }
 
 
@@ -624,6 +607,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Initialize Tom Select for the new row's product select
         const newProductSelect = newRow.querySelector(`select[name="${formsetPrefix}-${currentCount}-product"]`);
+        const newQuantityInput = newRow.querySelector(`input[name="${formsetPrefix}-${currentCount}-quantity"]`);
         if (newProductSelect) {
             // Make sure the ID is also unique before initializing
             newProductSelect.id = `id_${formsetPrefix}-${currentCount}-product`; // Ensure ID is correct
@@ -631,6 +615,10 @@ document.addEventListener('DOMContentLoaded', function() {
             initializeProductSelect(newProductSelect);
         } else {
              console.warn(`New product select not found using name: ${formsetPrefix}-${currentCount}-product`);
+        }
+
+        if (newQuantityInput && !newQuantityInput.value) {
+            newQuantityInput.value = "1.00";
         }
 
         // Increment the total forms count

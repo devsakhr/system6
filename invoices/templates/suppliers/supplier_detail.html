@@ -86,10 +86,10 @@
       <h5 class="mb-3" style="color: #007bff;">العنوان</h5>
       <div class="row">
         <div class="col-12">
-          <p><span class="supplier-detail-label">عنوان الشارع 1:</span> {{ supplier.address_line1|default:"غير محدد" }}</p>
+          <p><span class="supplier-detail-label">اسم الشارع:</span> {{ supplier.address|default:"غير محدد" }}</p>
         </div>
         <div class="col-12">
-          <p><span class="supplier-detail-label">عنوان الشارع 2:</span> {{ supplier.address_line2|default:"غير محدد" }}</p>
+          <p><span class="supplier-detail-label">المدينة:</span> {{ supplier.city|default:"غير محدد" }}</p>
         </div>
         <div class="col-12 col-md-6">
           <p><span class="supplier-detail-label">المدينة:</span> {{ supplier.city|default:"غير محدد" }}</p>

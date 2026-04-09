@@ -90,7 +90,6 @@ class SupplierForm(forms.ModelForm):
             'name', 
             'phone', 
             'address',
-            'address_line',
             'city',
             'postal_code',
             'building_number',
@@ -111,11 +110,7 @@ class SupplierForm(forms.ModelForm):
             }),
             'address': forms.TextInput(attrs={
                 'class': 'form-control', 
-                'placeholder': ' العنوان '
-            }),
-            'address_line': forms.TextInput(attrs={
-                'class': 'form-control', 
-                'placeholder': ' العنوان السطر 2'
+                'placeholder': 'اسم الشارع'
             }),
            
             'city': forms.TextInput(attrs={
@@ -157,7 +152,6 @@ class CustomerForm(forms.ModelForm):
             'name',
             'phone',
             'address',
-            'address_line',
             'district',
             'city',
             'postal_code',
@@ -178,11 +172,7 @@ class CustomerForm(forms.ModelForm):
             }),
              'address': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'عنوان العميل'
-            }),
-            'address_line': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'عنوان الشارع'
+                'placeholder': 'اسم الشارع'
             }),
             'district': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -309,7 +299,7 @@ class CompanySettingsForm(forms.ModelForm):
             }),
             'address': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'العنوان'
+                'placeholder': 'اسم الشارع'
             }),
             'city': forms.TextInput(attrs={
                 'class': 'form-control',

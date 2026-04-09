@@ -119,9 +119,11 @@ class InvoiceItemForm(forms.ModelForm):
         widgets = {
             'product': forms.Select(attrs={'class': 'form-control'}),
             'quantity': forms.NumberInput(attrs={
-                'min': '1',
-                'class': 'form-control',
-                'placeholder': '1'
+                'min': '0.01',
+                'step': '0.01',
+                'inputmode': 'decimal',
+                'class': 'form-control quantity-input text-center',
+                'placeholder': 'أدخل الكمية'
             }),
             'unit': forms.Select(attrs={'class': 'form-control'}),
         }
@@ -133,7 +135,6 @@ class InvoiceItemForm(forms.ModelForm):
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        instance.full_clean()
         if commit:
             instance.save()
         return instance

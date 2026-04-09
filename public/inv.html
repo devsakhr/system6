@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فاتورة ضريبية - TAX INVOICE</title>
+    <style>
+        /* --- إعدادات عامة --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: Arial, Tahoma, sans-serif;
+            font-size: 12px;
+            color: #000;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .invoice-container {
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        /* --- الترويسة والشعار --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .logo-area {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            background: #fdfdfd;
+            padding: 10px;
+            border: 1px solid #f0f0f0;
+        }
+        .logo-bars {
+            display: flex;
+            align-items: flex-end;
+            height: 25px;
+            margin-bottom: 5px;
+        }
+        .logo-bar { width: 5px; margin-right: 2px; }
+        .bar1 { height: 10px; background: #c1a052; }
+        .bar2 { height: 15px; background: #2b5999; }
+        .bar3 { height: 20px; background: #c1a052; }
+        .bar4 { height: 25px; background: #2b5999; }
+        .logo-text-ar { font-size: 11px; font-weight: bold; color: #1a4273; text-align: right; line-height: 1.2; }
+        .logo-text-en { font-size: 9px; font-weight: bold; color: #1a4273; margin-top: 2px; }
+        .logo-sub { font-size: 6px; color: #666; }
+
+        .title-area {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+        .title-area h1 {
+            font-size: 18px;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        /* --- التنسيقات المشتركة --- */
+        .bg-green { background-color: #136953 !important; color: #000; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .bold { font-weight: bold; }
+
+        /* --- إعدادات الجداول --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #000;
+            margin-bottom: 12px;
+            table-layout: fixed; /* إجبار المتصفح على احترام مقاسات الأعمدة */
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 6px 4px;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+        th { font-weight: normal; }
+        
+        /* إزالة الحدود السفلية لترويسة جداول التفاصيل العلوية */
+        .header-row td { border-bottom: 1px solid #000; }
+
+        /* --- شريط رقم الفاتورة --- */
+        .invoice-bar {
+            border: 1px solid #000;
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        /* --- إعدادات الباركود --- */
+        .qr-cell {
+            padding: 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .qr-img {
+            width: 100%;
+            max-width: 110px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* --- الفوتر --- */
+        .footer {
+            margin-top: 40px;
+            border-top: 1px solid #999;
+            padding-top: 10px;
+            text-align: center;
+            font-size: 11px;
+            color: #333;
+            direction: ltr;
+        }
+    </style>
+</head>
+<body>
+
+<div class="invoice-container">
+    
+    <!-- الترويسة -->
+    <div class="header">
+        <div class="logo-area">
+            <div style="display: flex; gap: 5px; align-items: center;">
+                <div class="logo-bars">
+                    <div class="logo-bar bar1"></div>
+                    <div class="logo-bar bar2"></div>
+                    <div class="logo-bar bar3"></div>
+                    <div class="logo-bar bar4"></div>
+                </div>
+                <div class="logo-text-ar">
+                    شركة حافظ الريادة<br><span style="font-size: 8px; font-weight: normal;">للخدمات والتجارة المحدودة</span>
+                </div>
+            </div>
+            <div class="logo-text-en">HAFIZ AL RAIDAH</div>
+            <div class="logo-sub">SERVICES AND TRADING COMPANY</div>
+        </div>
+        <div class="title-area">
+            <h1>فاتورة ضريبية<br>TAX INVOICE</h1>
+        </div>
+    </div>
+
+    <!-- شريط رقم الفاتورة -->
+    <div class="invoice-bar">
+        <span>Invoice Number: 1032</span>
+        <span dir="rtl">رقم الفاتورة: 1032</span>
+    </div>
+
+    <!-- جدول تفاصيل شركتنا -->
+    <table>
+        <colgroup>
+            <col style="width: 11%;">
+            <col style="width: 14%;">
+            <col style="width: 8%;">
+            <col style="width: 34%;">
+            <col style="width: 8%;">
+            <col style="width: 14%;">
+            <col style="width: 11%;">
+        </colgroup>
+        <tbody>
+            <tr class="header-row">
+                <td colspan="3" class="text-left">Our Details</td>
+                <td colspan="4" class="text-right" dir="rtl">تفاصيل شركتنا</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Name</td>
+                <td colspan="5" class="text-center">شركة حافظ الريادة</td>
+                <td class="bg-green text-right" dir="rtl">الاسم</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Street Name</td>
+                <td colspan="5" class="text-center" dir="rtl">- شارع ابن حسن القدوري</td>
+                <td class="bg-green text-right" dir="rtl">اسم الشارع</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Building No</td>
+                <td></td>
+                <td class="bg-green text-left">City</td>
+                <td class="text-center" dir="rtl">- جدة</td>
+                <td class="bg-green text-right" dir="rtl">المدينة</td>
+                <td></td>
+                <td class="bg-green text-right" dir="rtl">رقم المبني</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Addl. No</td>
+                <td></td>
+                <td class="bg-green text-left">District</td>
+                <td class="text-center" dir="rtl">- حي الصفاء</td>
+                <td class="bg-green text-right" dir="rtl">الحي</td>
+                <td></td>
+                <td class="bg-green text-right" dir="rtl">الرقم الاضافي</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Postal Code</td>
+                <td></td>
+                <td class="bg-green text-left">Country</td>
+                <td class="text-center">SA</td>
+                <td class="bg-green text-right" dir="rtl">الدولة</td>
+                <td></td>
+                <td class="bg-green text-right" dir="rtl">الرمز البريدي</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">VAT No</td>
+                <td class="text-center">314433115900003</td>
+                <td class="bg-green text-left">Unified<br>Number</td>
+                <td class="text-center">7052693145</td>
+                <td class="bg-green text-right" dir="rtl">س.ت.</td>
+                <td class="text-center">314433115900003</td>
+                <td class="bg-green text-right" dir="rtl">الرقم الضريبي</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- جدول تفاصيل العميل -->
+    <table>
+        <colgroup>
+            <col style="width: 11%;">
+            <col style="width: 14%;">
+            <col style="width: 8%;">
+            <col style="width: 34%;">
+            <col style="width: 8%;">
+            <col style="width: 14%;">
+            <col style="width: 11%;">
+        </colgroup>
+        <tbody>
+            <tr class="header-row">
+                <td colspan="3" class="text-left">Client Details</td>
+                <td colspan="4" class="text-right" dir="rtl">تفاصيل العميل</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Name</td>
+                <td colspan="5" class="text-center">شركة الفارس تكس التجارية</td>
+                <td class="bg-green text-right" dir="rtl">الاسم</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Street Name</td>
+                <td colspan="5" class="text-center" dir="rtl">- البلد,زقاق النحاس23345</td>
+                <td class="bg-green text-right" dir="rtl">اسم الشارع</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Building No</td>
+                <td></td>
+                <td class="bg-green text-left">City</td>
+                <td class="text-center" dir="rtl">- جدة</td>
+                <td class="bg-green text-right" dir="rtl">المدينة</td>
+                <td></td>
+                <td class="bg-green text-right" dir="rtl">رقم المبني</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Addl. No</td>
+                <td></td>
+                <td class="bg-green text-left">District</td>
+                <td class="text-center">-</td>
+                <td class="bg-green text-right" dir="rtl">الحي</td>
+                <td></td>
+                <td class="bg-green text-right" dir="rtl">الرقم الاضافي</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">Postal Code</td>
+                <td></td>
+                <td class="bg-green text-left">Country</td>
+                <td class="text-center">SA</td>
+                <td class="bg-green text-right" dir="rtl">الدولة</td>
+                <td></td>
+                <td class="bg-green text-right" dir="rtl">الرمز البريدي</td>
+            </tr>
+            <tr>
+                <td class="bg-green text-left">VAT No</td>
+                <td class="text-center">311266059600003</td>
+                <td class="bg-green text-left">CRN</td>
+                <td class="text-center"></td>
+                <td class="bg-green text-right" dir="rtl">س.ت.</td>
+                <td class="text-center">311266059600003</td>
+                <td class="bg-green text-right" dir="rtl">الرقم الضريبي</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- جدول التواريخ -->
+    <table>
+        <tr>
+            <th class="bg-green" style="width: 33.33%;">تاريخ الفاتورة - Invoice Date</th>
+            <th class="bg-green" style="width: 33.33%;">تاريخ التسليم - Supply Date</th>
+            <th class="bg-green" style="width: 33.33%;">رقم أمر الشراء - Contract / PO No</th>
+        </tr>
+        <tr>
+            <td class="text-center">2026-03-13 01:33:28</td>
+            <td class="text-center"></td>
+            <td class="text-center">--</td>
+        </tr>
+    </table>
+
+    <!-- جدول المشتريات والمجاميع -->
+    <table>
+        <colgroup>
+            <col style="width: 3%;">  <!-- 1. # -->
+            <col style="width: 36%;"> <!-- 2. الوصف -->
+            <col style="width: 5%;">  <!-- 3. عدد -->
+            <col style="width: 9%;">  <!-- 4. سعر الوحدة -->
+            <col style="width: 15%;"> <!-- 5. المبلغ الخاضع -->
+            <col style="width: 16%;"> <!-- 6. الضريبة -->
+            <col style="width: 16%;"> <!-- 7. المجموع -->
+        </colgroup>
+        <thead>
+            <tr>
+                <th class="bg-green">#</th>
+                <th class="bg-green" dir="rtl">الوصف<br>DESCRIPTION</th>
+                <th class="bg-green">عدد<br>QTY</th>
+                <th class="bg-green" dir="rtl">سعر الوحدة<br>UNIT PRICE</th>
+                <th class="bg-green" dir="rtl">المبلغ الخاضع للضريبة<br>TAXABLE AMOUNT</th>
+                <th class="bg-green" dir="rtl">الضريبة @ نسبة<br>الضريبة<br>TAX @ TAX RATE</th>
+                <th class="bg-green" dir="rtl">المجموع<br>TOTAL</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-center">1</td>
+                <td class="text-right bold" dir="rtl">ملكي هنجي</td>
+                <td class="text-center bold">457</td>
+                <td class="text-center bold">3.48</td>
+                <td class="text-center bold">1,590.36</td>
+                <td class="text-center bold">238.55 @15%</td>
+                <td class="text-center bold">1,828.91</td>
+            </tr>
+            <tr>
+                <td class="text-center">2</td>
+                <td class="text-right bold" dir="rtl">ندا بلاس</td>
+                <td class="text-center bold">893</td>
+                <td class="text-center bold">3.48</td>
+                <td class="text-center bold">3,107.64</td>
+                <td class="text-center bold">466.15 @15%</td>
+                <td class="text-center bold">3,573.79</td>
+            </tr>
+            <tr>
+                <td class="text-center">3</td>
+                <td class="text-right bold" dir="rtl">ليزر ابو ورده</td>
+                <td class="text-center bold">832</td>
+                <td class="text-center bold">4.35</td>
+                <td class="text-center bold">3,619.20</td>
+                <td class="text-center bold">542.88 @15%</td>
+                <td class="text-center bold">4,162.08</td>
+            </tr>
+            <tr>
+                <td class="text-center">4</td>
+                <td class="text-right bold" dir="rtl">ندا بروسفور</td>
+                <td class="text-center bold">877</td>
+                <td class="text-center bold">3.48</td>
+                <td class="text-center bold">3,051.96</td>
+                <td class="text-center bold">457.79 @15%</td>
+                <td class="text-center bold">3,509.75</td>
+            </tr>
+            <tr>
+                <td class="text-center">5</td>
+                <td class="text-right bold" dir="rtl">مطاط</td>
+                <td class="text-center bold">968</td>
+                <td class="text-center bold">6.10</td>
+                <td class="text-center bold">5,904.80</td>
+                <td class="text-center bold">885.72 @15%</td>
+                <td class="text-center bold">6,790.52</td>
+            </tr>
+            <tr>
+                <td class="text-center">6</td>
+                <td class="text-right bold" dir="rtl">اموس</td>
+                <td class="text-center bold">1092</td>
+                <td class="text-center bold">4.35</td>
+                <td class="text-center bold">4,750.20</td>
+                <td class="text-center bold">712.53 @15%</td>
+                <td class="text-center bold">5,462.73</td>
+            </tr>
+            
+            <!-- ========================================== -->
+            <!-- الفاصل الأبيض الذي طلبته (بدون خطوط عمودية داخلية) -->
+            <!-- ========================================== -->
+            <tr style="height: 15px;">
+                <td colspan="7" style="border-top: none; border-bottom: none; border-left: 1px solid #000; border-right: 1px solid #000;"></td>
+            </tr>
+            
+            <!-- قسم المجاميع والباركود -->
+            <tr>
+                <td colspan="5" class="text-center">إجمالي القيمة بدون الضريبة / Subtotal Excl. VAT</td>
+                <td class="text-center">22,024.16</td>
+                <td rowspan="4" class="qr-cell">
+                    <!-- صورة الباركود -->
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAAB0AQMAAADo18OqAAAABlBMVEX///8AAABVwtN+AAAAAXRSTlMAQObYZgAAAAlwSFlzAAAOxAAADsQBlSsOGwAAAKVJREFUSMvN1bENwjAQBVA/oKKioKChoaChoaCgoKCgoKAiZ/BzwSY2x10lKq/4z9y9LwH8kY9yYIfx2wZ2GId32I2QdshGSDtkI6QdshHSDtkIaYdshLRDNkLaIRsh7ZCNkHbIRkg7ZCOkHbIR0g7ZCGmHbIS0QzZC2iEbIe2QjZB2yEZIO2QjpB2yEdIO2Qhph2yE9A0+3T3/eA1eNwAAAABJRU5ErkJggg==" alt="QR Code" class="qr-img">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="5" class="text-center">المبلغ خاضع للضريبة / Taxable Amount</td>
+                <td class="text-center">22,024.16</td>
+            </tr>
+            <tr>
+                <td colspan="5" class="text-center">إجمالي الضريبة / Total VAT</td>
+                <td class="text-center">3,303.62</td>
+            </tr>
+            <tr>
+                <td colspan="5" class="text-center">المجموع مع الضريبة / Total Including VAT</td>
+                <td class="text-center">25,327.78</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- الفوتر -->
+    <div class="footer">
+        CR# 7052693145 - Phone +966 58 113 7208 - Address: جدة ,الصفاء ,شارع ابن حسن القدوري - VAT# 314433115900003
+        <br>
+        1/1
+    </div>
+
+</div>
+
+</body>
+</html>

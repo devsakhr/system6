@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سند قبض - Receipt Voucher</title>
+    <style>
+        /* --- الإعدادات العامة --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: Arial, Tahoma, sans-serif;
+            font-size: 13px;
+            color: #000;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .voucher-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 40px;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* --- الترويسة (Header) --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+        }
+        .company-info {
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        .company-info strong {
+            font-size: 16px;
+        }
+        
+        /* تصميم الشعار بالـ CSS */
+        .logo-wrapper {
+            border-top: 1px solid #ccc;
+            border-bottom: 1px solid #ccc;
+            padding: 10px 0;
+            width: 200px;
+        }
+        .logo-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .logo-bars {
+            display: flex;
+            align-items: flex-end;
+            height: 30px;
+            margin-bottom: 5px;
+        }
+        .logo-bar { width: 6px; margin-right: 3px; }
+        .bar1 { height: 12px; background: #c1a052; }
+        .bar2 { height: 18px; background: #2b5999; }
+        .bar3 { height: 24px; background: #c1a052; }
+        .bar4 { height: 30px; background: #2b5999; }
+        .logo-text-ar { font-size: 12px; font-weight: bold; color: #1a4273; text-align: right; line-height: 1.2; }
+        .logo-text-en { font-size: 10px; font-weight: bold; color: #1a4273; margin-top: 2px; }
+        .logo-sub { font-size: 7px; color: #666; }
+
+        /* --- القسم العلوي (المبلغ، العنوان، التاريخ) --- */
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+        }
+
+        /* مربع المبلغ */
+        .amount-box-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .amount-table {
+            border-collapse: collapse;
+            border: 1.5px solid #000;
+            text-align: center;
+        }
+        .amount-table th, .amount-table td {
+            border: 1px solid #000;
+            padding: 4px 20px;
+            font-size: 12px;
+        }
+        .amount-table th { font-weight: normal; }
+
+        /* العنوان */
+        .title-area {
+            text-align: center;
+        }
+        .title-area h1 {
+            font-size: 22px;
+            margin: 0 0 5px 0;
+        }
+        .title-area h2 {
+            font-size: 18px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        /* معلومات الرقم والتاريخ */
+        .meta-info {
+            display: grid;
+            grid-template-columns: auto auto auto;
+            gap: 8px 20px;
+            font-size: 13px;
+        }
+        .meta-info div:nth-child(3n) { text-align: right; } /* محاذاة الكلمات العربية لليمين */
+
+        /* --- صفوف البيانات (الخطوط المنقطة) --- */
+        .data-row {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 25px;
+        }
+        .label-en {
+            width: 180px;
+            font-size: 13px;
+        }
+        .label-ar {
+            width: 180px;
+            text-align: right;
+            font-size: 14px;
+            direction: rtl;
+        }
+        .value-dotted {
+            flex-grow: 1;
+            border-bottom: 1.5px dotted #000;
+            text-align: center;
+            padding: 0 10px;
+            font-weight: bold;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        /* تنسيق خاص لصف "مبلغاً وقدره" لأنه يحتوي على سطرين */
+        .sum-row {
+            align-items: center; 
+        }
+        .sum-row .value-dotted {
+            border-bottom: none;
+            position: relative;
+        }
+        /* رسم الخط المنقط تحت السطرين */
+        .sum-row .value-dotted::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            border-bottom: 1.5px dotted #000;
+        }
+
+        /* --- قسم التوقيعات --- */
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 60px;
+            margin-bottom: 40px;
+        }
+        
+        /* توقيع المحاسب */
+        .sig-block-left {
+            display: flex;
+            align-items: flex-end;
+            width: 45%;
+        }
+        .sig-line-left {
+            flex-grow: 1;
+            border-bottom: 1px solid #000;
+            margin: 0 15px;
+        }
+
+        /* توقيع المستلم */
+        .sig-block-right {
+            display: flex;
+            align-items: flex-end;
+            width: 45%;
+        }
+        .sig-labels-en {
+            text-align: left;
+            line-height: 1.4;
+            margin-right: 15px;
+        }
+        .sig-labels-ar {
+            text-align: right;
+            line-height: 1.4;
+            margin-left: 15px;
+        }
+        .sig-line-right {
+            flex-grow: 1;
+            border-bottom: 1px solid #000;
+            text-align: center;
+            padding-bottom: 2px;
+        }
+
+        /* --- الفوتر --- */
+        .footer {
+            border-top: 1px solid #000;
+            text-align: center;
+            padding-top: 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="voucher-container">
+
+    <!-- الترويسة -->
+    <div class="header">
+        <div class="company-info" dir="rtl">
+            <strong>شركة حافظ الريادة</strong><br>
+            شارع ابن حسن القدوري، حي الصفاء، جدة<br>
+            0581137208
+        </div>
+        
+        <div class="logo-wrapper">
+            <div class="logo-area">
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <div class="logo-bars">
+                        <div class="logo-bar bar1"></div>
+                        <div class="logo-bar bar2"></div>
+                        <div class="logo-bar bar3"></div>
+                        <div class="logo-bar bar4"></div>
+                    </div>
+                    <div class="logo-text-ar">
+                        شركة حافظ الريادة<br><span style="font-size: 8px; font-weight: normal;">للخدمات والتجارة المحدودة</span>
+                    </div>
+                </div>
+                <div class="logo-text-en">HAFIZ AL RAIDAH</div>
+                <div class="logo-sub">SERVICES AND TRADING COMPANY</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- القسم العلوي -->
+    <div class="top-section">
+        <!-- مربع المبلغ -->
+        <div class="amount-box-container">
+            <span>Amount</span>
+            <table class="amount-table">
+                <tr>
+                    <th>ريال/SAR</th>
+                    <th>هللة/Halala</th>
+                </tr>
+                <tr>
+                    <td>25327</td>
+                    <td>78</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- العنوان -->
+        <div class="title-area">
+            <h1>سند قبض</h1>
+            <h2>Receipt Voucher</h2>
+        </div>
+
+        <!-- الرقم والتاريخ -->
+        <div class="meta-info">
+            <div>No.</div>
+            <div>RV-00030</div>
+            <div>رقم</div>
+            
+            <div>Date</div>
+            <div>2026-03-13</div>
+            <div>تاريخ</div>
+        </div>
+    </div>
+
+    <!-- صفوف البيانات -->
+    <div class="data-row">
+        <div class="label-en">Received From</div>
+        <div class="value-dotted">شركة الفارس تكس التجارية [Faris]</div>
+        <div class="label-ar">استلمنا من</div>
+    </div>
+
+    <div class="data-row">
+        <div class="label-en">Invoice No.</div>
+        <div class="value-dotted">1032</div>
+        <div class="label-ar">رقم الفاتورة</div>
+    </div>
+
+    <div class="data-row">
+        <div class="label-en">Invoice Balance (SAR)</div>
+        <div class="value-dotted">25,327.78</div>
+        <div class="label-ar">رصيد الفاتورة (ريال)</div>
+    </div>
+
+    <div class="data-row sum-row">
+        <div class="label-en">The sum of</div>
+        <div class="value-dotted">
+            خمسة وعشرون ألف وثلاثمائة وسبعة وعشرون ريال سعودي وثماني وسبعون هللة<br>
+            Twenty Five Thousand Three Hundred Twenty Seven SAR And Seventy Eight Halala
+        </div>
+        <div class="label-ar">مبلغاً وقدره</div>
+    </div>
+
+    <div class="data-row" style="margin-top: 35px;">
+        <div class="label-en">Cash (SAR)</div>
+        <div class="value-dotted">25,327.78</div>
+        <div class="label-ar">نقدا (ريال)</div>
+    </div>
+
+    <div class="data-row" style="margin-top: 35px;">
+        <div class="label-en">Remaining Amount (SAR)</div>
+        <div class="value-dotted">0.00</div>
+        <div class="label-ar">المبلغ المتبقي (ريال)</div>
+    </div>
+
+    <!-- التوقيعات -->
+    <div class="signatures">
+        <!-- المحاسب -->
+        <div class="sig-block-left">
+            <span>Accountant</span>
+            <div class="sig-line-left"></div>
+            <span dir="rtl">المحاسب</span>
+        </div>
+
+        <!-- المستلم -->
+        <div class="sig-block-right">
+            <div class="sig-labels-en">
+                Reciever Sign<br>Received By
+            </div>
+            <div class="sig-line-right">ADMIN</div>
+            <div class="sig-labels-ar" dir="rtl">
+                المستلم<br>المتلقي
+            </div>
+        </div>
+    </div>
+
+    <!-- الفوتر -->
+    <div class="footer">
+        1/1
+    </div>
+
+</div>
+
+</body>
+</html>

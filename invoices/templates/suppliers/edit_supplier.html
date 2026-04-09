@@ -78,18 +78,18 @@
             <div class="mb-3 row">
               <div class="form-group col-12 col-md-6">
                 <label class="form-label" for="{{ form.address.id_for_label }}">
-                  <i class="bx bx-map"></i> العنوان 
+                  <i class="bx bx-map"></i> اسم الشارع
                 </label>
                 <div class="input-group input-group-merge">
                   {{ form.address }}
                 </div>
               </div>
               <div class="form-group col-12 col-md-6">
-                <label class="form-label" for="{{ form.address_line.id_for_label }}">
-                  <i class="bx bx-map-pin"></i> السطر 2 من العنوان  
+                <label class="form-label" for="{{ form.cr_number.id_for_label }}">
+                  <i class="bx bx-file"></i> رقم السجل التجاري
                 </label>
                 <div class="input-group input-group-merge">
-                  {{ form.address_line }}
+                  {{ form.cr_number }}
                 </div>
               </div>
             </div>            
@@ -145,14 +145,7 @@
                   {{ form.vat_number }}
                 </div>
               </div>
-              <div class="form-group col-12 col-md-6">
-                <label class="form-label" for="{{ form.cr_number.id_for_label }}">
-                  <i class="bx bx-file"></i> رقم السجل التجاري
-                </label>
-                <div class="input-group input-group-merge">
-                  {{ form.cr_number }}
-                </div>
-              </div>
+              
             </div>
 
             <!-- الملاحظات -->

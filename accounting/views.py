@@ -21,6 +21,9 @@ def aging_report_view(request):
 # views.py
 from django.shortcuts import render, get_object_or_404
 from .reports import get_customer_statement
+from invoices.utils import convert_number_to_words
+from num2words import num2words
+import re
 
 
 def customer_statement_view(request, customer_id):
@@ -34,16 +37,71 @@ def customer_statement_view(request, customer_id):
             'customer': customer
         })
 
+    latest_invoice = Invoice.objects.filter(
+        customer=customer,
+        invoice_type='sales'
+    ).order_by('-invoice_date', '-id').first()
+
+    final_balance = abs(statement_data['final_balance'])
+    amount_riyals = int(final_balance)
+    amount_halalas = int(((final_balance - Decimal(amount_riyals)) * 100).quantize(Decimal('1')))
+
+    company = CompanySettings.objects.first()
+    company_address_parts = [
+        value for value in [
+            getattr(company, 'address', ''),
+            getattr(company, 'district', ''),
+            getattr(company, 'city', ''),
+        ] if value
+    ]
+
+    operation_pages = []
+    total_pages = len(statement_data['statement'])
+    for index, row in enumerate(statement_data['statement'], start=1):
+        debit_amount = row['debit'] or Decimal('0.00')
+        credit_amount = row['credit'] or Decimal('0.00')
+        operation_amount = debit_amount if debit_amount > 0 else credit_amount
+        operation_riyals = int(operation_amount)
+        operation_halalas = int(((operation_amount - Decimal(operation_riyals)) * 100).quantize(Decimal('1')))
+        balance_amount = abs(row['balance'] or Decimal('0.00'))
+        balance_riyals = int(balance_amount)
+        balance_halalas = int(((balance_amount - Decimal(balance_riyals)) * 100).quantize(Decimal('1')))
+        reference_match = re.search(r'#\s*([A-Za-z0-9-]+)', row['description'] or '')
+        operation_pages.append({
+            'index': index,
+            'date': row['date'],
+            'description': row['description'],
+            'reference_number': reference_match.group(1) if reference_match else '--',
+            'debit': debit_amount,
+            'credit': credit_amount,
+            'balance': row['balance'],
+            'operation_amount': operation_amount,
+            'operation_riyals': operation_riyals,
+            'operation_halalas': f"{operation_halalas:02d}",
+            'balance_riyals': balance_riyals,
+            'balance_halalas': f"{balance_halalas:02d}",
+            'amount_text_ar': convert_number_to_words(operation_amount),
+            'amount_text_en': num2words(operation_amount, lang='en').title() + ' Sar',
+        })
+
     context = {
         'customer': customer,
         'statement': statement_data['statement'],
+        'operation_pages': operation_pages,
+        'statement_page_count': total_pages,
         'first_transaction_date': statement_data['first_transaction_date'],
         'print_date': statement_data['print_date'],
         'total_debit': statement_data['total_debit'],
         'total_credit': statement_data['total_credit'],
         'final_balance': statement_data['final_balance'],
-        'company':  CompanySettings.objects.first(),
-
+        'company': company,
+        'account_number': f"CUST-{customer.pk:05d}",
+        'latest_invoice_number': latest_invoice.invoice_number if latest_invoice else '--',
+        'amount_riyals': amount_riyals,
+        'amount_halalas': f"{amount_halalas:02d}",
+        'amount_text_ar': f"{final_balance:,.2f} ريال سعودي",
+        'amount_text_en': f"{final_balance:,.2f} SAR",
+        'company_address_line': '، '.join(company_address_parts) if company_address_parts else '',
     }
     return render(request, 'accounting_app/customer_statement.html', context)
 

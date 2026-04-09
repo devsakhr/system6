@@ -65,7 +65,7 @@ class CompanySettings(models.Model):
         max_length=255,
         null=True,
         blank=True,
-        verbose_name="العنوان (سطر 1)"
+        verbose_name="اسم الشارع"
     )
     city = models.CharField(
         max_length=100,
@@ -251,7 +251,7 @@ def update_account_balance(sender, instance, created, **kwargs):
 class Supplier(models.Model):
     name = models.CharField(max_length=255, verbose_name="اسم المورد")
     phone = models.CharField(max_length=20, null=True, blank=True, verbose_name="رقم الهاتف")
-    address = models.CharField(max_length=255, null=True, blank=True, verbose_name="العنوان")
+    address = models.CharField(max_length=255, null=True, blank=True, verbose_name="اسم الشارع")
     address_line = models.CharField(max_length=255, null=True, blank=True, verbose_name="عنوان الشارع")
     city = models.CharField(max_length=100, null=True, blank=True, verbose_name="المدينة")
     postal_code = models.CharField(max_length=9, null=True, blank=True, verbose_name="الرمز البريدي")
@@ -272,7 +272,7 @@ class Supplier(models.Model):
 class Customer(models.Model):
     name = models.CharField(max_length=255, verbose_name="اسم العميل")
     phone = models.CharField(max_length=20, null=True, blank=True, verbose_name="رقم الهاتف")
-    address = models.CharField(max_length=255, null=True, blank=True, verbose_name="عنوان العميل")
+    address = models.CharField(max_length=255, null=True, blank=True, verbose_name="اسم الشارع")
 
     address_line = models.CharField(max_length=255, null=True, blank=True, verbose_name="عنوان الشارع")
     district = models.CharField(max_length=100, null=True, blank=True, verbose_name="عنوان الحي")

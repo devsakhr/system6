@@ -76,6 +76,52 @@ def ajax_search_sales_invoices(request):
     return JsonResponse({'results': data})
 
 
+def _save_sales_invoice_items(formset, *, restore_existing_stock=False):
+    if restore_existing_stock:
+        existing_items = list(formset.instance.invoice_items.select_related('product'))
+        for existing_item in existing_items:
+            product = existing_item.product
+            product.stock += int(existing_item.base_quantity_calculated or 0)
+            product.save(update_fields=['stock'])
+
+    for item_form in formset.forms:
+        cleaned_data = getattr(item_form, 'cleaned_data', None)
+        if not cleaned_data or cleaned_data.get('DELETE'):
+            continue
+
+        if not cleaned_data.get('product'):
+            continue
+
+        item = item_form.save(commit=False)
+        item.invoice = formset.instance
+
+        product = item.product
+        conversion_factor = item.unit.conversion_factor if item.unit else 1
+        quantity = int((item.quantity or 0) * conversion_factor)
+
+        if quantity <= 0:
+            continue
+
+        if product.stock < quantity:
+            raise Exception(f"لا توجد كمية كافية للمنتج {product.name_ar}")
+
+        product.stock -= quantity
+        if product.stock < 0:
+            raise Exception(f"الكمية في المخزون للمنتج {product.name_ar} أصبحت أقل من صفر.")
+
+        item.save()
+        product.save(update_fields=['stock'])
+
+    deleted_items = [
+        deleted_form.instance
+        for deleted_form in formset.deleted_forms
+        if getattr(deleted_form.instance, 'pk', None)
+    ]
+
+    for deleted_item in deleted_items:
+        deleted_item.delete()
+
+
 
 
 def create_sales_invoice(request):
@@ -90,21 +136,11 @@ def create_sales_invoice(request):
                     invoice = form.save(commit=False)
                     invoice.customer = form.cleaned_data['customer']
                     invoice.save()
-                    
+
                     formset.instance = invoice
-                    formset.save()
-                    
-                    # منطق تحديث المخزون (يبقى كما هو)
-                    for item_form in formset:
-                        if not item_form.cleaned_data.get('DELETE', False):
-                            item = item_form.save(commit=False)
-                            product = item.product
-                            base_quantity = item.quantity
-                            
-                            #if product.stock < base_quantity:
-                            #    raise Exception(f"لا توجد كمية كافية للمنتج {product.name_ar}")
-                            product.stock -= int(base_quantity)
-                            product.save()
+                    _save_sales_invoice_items(formset)
+                    invoice.calculate_totals()
+                    invoice.save()
 
                 messages.success(request, 'تم إنشاء فاتورة المبيعات بنجاح.')
                 return redirect('invoice_print_view', invoice_id=invoice.id)
@@ -160,41 +196,8 @@ def update_sales_invoice(request, invoice_id):
                     invoice.customer = form.cleaned_data['customer']
                     invoice.save()
 
-                    # تخزين العناصر القديمة لمقارنة التعديلات
-                    old_items = {item.id: item for item in invoice.invoice_items.all()}
                     formset.instance = invoice
-                    formset_items = formset.save(commit=False)
-
-                    for item in formset_items:
-                        if item.id:
-                            old_item = old_items.pop(item.id, None)
-                        else:
-                            old_item = None
-
-                        product = item.product
-                        base_quantity = item.quantity
-
-                        if old_item:
-                            # حساب الفرق بين الكمية الجديدة والقديمة
-                            quantity_difference = base_quantity - old_item.quantity
-                            product.stock -= int(quantity_difference)
-                        else:
-                            if product.stock < base_quantity:
-                                raise Exception(f"لا توجد كمية كافية للمنتج {product.name_ar}")
-                            product.stock -= int(base_quantity)
-
-                        if product.stock < 0:
-                            raise Exception(f"الكمية في المخزون للمنتج {product.name_ar} أصبحت أقل من صفر.")
-
-                        item.save()
-                        product.save()
-
-                    # استعادة المخزون للعناصر التي تم حذفها
-                 #   for old_item in old_items.values():
-                 #       product = old_item.product
-                 #       product.stock += int(old_item.quantity)
-                 #       product.save()
-                  #      old_item.delete()
+                    _save_sales_invoice_items(formset, restore_existing_stock=True)
 
                     invoice.calculate_totals()
                     invoice.save()

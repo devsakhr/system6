@@ -1,49 +1,49 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-
+<html lang="ar" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ title }}</title>
   <style>
-    /* إعدادات عامة لتجنب تجاوز العناصر لحجمها */
     * {
       box-sizing: border-box;
-      max-width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
     :root {
-      --page-safe-width: 100%;
-      --page-safe-height: 290mm;
+      --invoice-green: #136953;
+      --invoice-blue: #1a4273;
+      --screen-bg: #525659;
+      --paper-width: 210mm;
+      --paper-padding: 10mm;
     }
 
     html,
     body {
       margin: 0;
       padding: 0;
-      background: #525659;
-      font-family: Arial, sans-serif;
+      font-family: Arial, Tahoma, sans-serif;
+      font-size: 12px;
       color: #000;
-    }
-
-    body {
+      background: var(--screen-bg);
       direction: ltr;
     }
 
     .screen-toolbar {
-      max-width: 210mm;
-      margin: 10px auto 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      max-width: var(--paper-width);
+      margin: 12px auto;
       padding: 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
 
     .screen-toolbar .title {
       color: #fff;
-      font-weight: 700;
       font-size: 18px;
+      font-weight: 700;
     }
 
     .screen-toolbar button {
@@ -51,27 +51,26 @@
       background: #0d6efd;
       color: #fff;
       padding: 10px 18px;
-      cursor: pointer;
       border-radius: 6px;
       font-size: 15px;
       font-weight: 700;
+      cursor: pointer;
     }
 
     .print-root {
       width: 100%;
-      max-width: 210mm;
-      margin: 0 auto;
+      max-width: var(--paper-width);
+      margin: 0 auto 20px;
     }
 
     .invoice-page {
       width: 100%;
-      min-height: var(--page-safe-height);
       background: #fff;
-      padding: 5mm;
-      margin: 0 0 10px;
+      margin-bottom: 12px;
+      padding: var(--paper-padding);
       page-break-after: always;
       break-after: page;
-      overflow: hidden;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.12);
     }
 
     .invoice-page:last-child {
@@ -80,274 +79,216 @@
       margin-bottom: 0;
     }
 
-    .page-content {
+    .invoice-container {
       width: 100%;
     }
 
-    .cyan-bg {
-      background-color: #a8f4f4;
-    }
-
-    .thick-border {
-      border: 2px solid #000;
-    }
-
-    .company-header {
+    .header {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      position: relative;
+      min-height: 72px;
+    }
+
+    .logo-area {
+      display: flex;
+      flex-direction: column;
       align-items: flex-start;
-      gap: 10px;
-      width: 100%;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      line-height: 1.35;
-      font-size: 13px;
-      font-weight: bold;
+      background: #fdfdfd;
+      padding: 10px;
+      border: 1px solid #f0f0f0;
+      max-width: 300px;
     }
 
-    .company-header>div {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .company-header .en-info {
-      text-align: left;
-      direction: ltr;
-      word-wrap: break-word;
-    }
-
-    .company-header .ar-info {
-      text-align: right;
-      direction: rtl;
-      word-wrap: break-word;
-    }
-
-    .middle-row {
+    .logo-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      margin-bottom: 6px;
-    }
-
-    .qr-code {
-      width: 110px;
-      flex: 0 0 110px;
-      text-align: left;
-    }
-
-    .qr-code img {
-      width: 100px;
-      height: 100px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .invoice-title {
-      flex: 1;
-      text-align: center;
-      line-height: 1.35;
-      font-weight: bold;
-    }
-
-    .invoice-title .ar {
-      font-size: 18px;
-      margin-bottom: 4px;
-    }
-
-    .invoice-title .en {
-      font-size: 15px;
-    }
-
-    /* تعديل هام: منع الاقتصاص باستخدام نسب مئوية بدلاً من mm */
-    .location-box {
-      flex: 0 0 48%;
-      /* يأخذ 48% كحد أقصى من العرض */
-      max-width: 48%;
-      padding: 8px 10px;
-      line-height: 1.45;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .location-box-top {
-      display: flex;
-      justify-content: space-between;
       gap: 5px;
-      direction: rtl;
       align-items: center;
-      flex-wrap: wrap;
-      /* للسماح بالنزول لسطر إذا ضاقت المساحة */
     }
 
-    .location-box-center {
-      text-align: center;
-      direction: rtl;
-      word-wrap: break-word;
+    .logo-bars {
+      display: flex;
+      align-items: flex-end;
+      height: 25px;
+      margin-bottom: 5px;
     }
 
-    .invoice-type-title {
-      text-align: right;
-      direction: rtl;
-      margin: 4px 0 6px;
-      padding-right: 3px;
-      font-size: 14px;
-      font-weight: bold;
+    .logo-bar {
+      width: 5px;
+      margin-right: 2px;
     }
 
-    .info-table,
-    .items-table,
-    .totals-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
+    .bar1 {
+      height: 10px;
+      background: #c1a052;
     }
 
-    .info-table {
-      border: 2px solid #000;
-      margin-bottom: 10px;
-      font-size: 12px;
-      font-weight: bold;
+    .bar2 {
+      height: 15px;
+      background: #2b5999;
     }
 
-    .info-table td {
-      border-top: none;
-      border-left: none;
-      border-right: none;
-      border-bottom: 1px solid #000;
-      padding: 6px 4px;
-      vertical-align: middle;
-      /* تعديل هام: السماح للنصوص بالنزول لسطر جديد لمنع الاقتصاص */
-      word-wrap: break-word;
-      overflow-wrap: break-word;
+    .bar3 {
+      height: 20px;
+      background: #c1a052;
     }
 
-    .info-table tr:last-child td {
-      border-bottom: none;
+    .bar4 {
+      height: 25px;
+      background: #2b5999;
     }
 
-    .col-en {
-      text-align: left;
-      width: 14%;
-      direction: ltr;
-    }
-
-    .col-val {
-      text-align: center;
-      width: 19%;
-    }
-
-    .col-ar {
-      text-align: right;
-      width: 17%;
-      direction: rtl;
-    }
-
-    .middle-divider {
-      border-right: 2px solid #000 !important;
-    }
-
-    .items-table {
-      border: 2px solid #000;
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    .items-table th,
-    .items-table td {
-      border: 1px solid #000;
-      padding: 6px 2px;
-      text-align: center;
-      vertical-align: middle;
-      word-wrap: break-word;
-    }
-
-    .items-table th {
-      background-color: #d9d9d9;
+    .logo-text-ar {
       font-size: 11px;
-    }
-
-    .items-table tbody td {
-      border-top: none;
-      border-bottom: none;
-    }
-
-    .items-table .name-cell {
-      direction: rtl;
+      font-weight: 700;
+      color: var(--invoice-blue);
       text-align: right;
-      /* الأفضل لأسماء المنتجات العربية */
-      padding-right: 4px;
-    }
-
-    .filler-row td {
-      height: 100px;
-      border-bottom: none !important;
-    }
-
-    .totals-table {
-      border: 2px solid #000;
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .totals-table td {
-      border: 1px solid #000;
-      padding: 6px 8px;
-      word-wrap: break-word;
-    }
-
-    .totals-table td:nth-child(1) {
-      text-align: right;
+      line-height: 1.2;
       direction: rtl;
-      padding-right: 12px;
     }
 
-    .totals-table td:nth-child(2),
-    .totals-table td:nth-child(3) {
+    .logo-text-en {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--invoice-blue);
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .logo-sub {
+      font-size: 6px;
+      color: #666;
+      text-transform: uppercase;
+    }
+
+    .title-area {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
       text-align: center;
     }
 
-    .totals-table td:nth-child(4) {
-      text-align: right;
-      direction: rtl;
+    .title-area h1 {
+      font-size: 18px;
+      line-height: 1.2;
     }
 
-    .bank-panel {
-      width: 100%;
-      margin-top: 10px;
-      padding: 10px 15px;
+    .bg-green {
+      background-color: var(--invoice-green) !important;
+      color: #fff;
+    }
+
+    .text-center {
       text-align: center;
-      direction: rtl;
-      line-height: 1.6;
-      font-size: 14px;
-      font-weight: bold;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .text-left {
+      text-align: left;
+    }
+
+    .bold {
+      font-weight: 700;
     }
 
     .continued-note {
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
       text-align: center;
-      direction: rtl;
-      font-weight: bold;
-      margin-bottom: 8px;
-      font-size: 15px;
     }
 
-    /* --- إعدادات الطباعة الدقيقة --- */
+    .invoice-bar {
+      border: 1px solid #000;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #000;
+      margin-bottom: 12px;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      border: 1px solid #000;
+      padding: 6px 4px;
+      vertical-align: middle;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    th {
+      font-weight: 400;
+    }
+
+    .header-row td {
+      border-bottom: 1px solid #000;
+    }
+
+    .qr-cell {
+      padding: 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .qr-img,
+    .qr-placeholder {
+      width: 100%;
+      max-width: 110px;
+      height: 110px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .qr-placeholder {
+      border: 1px dashed #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 11px;
+    }
+
+    .spacer-row td {
+      height: 15px;
+      border-top: none;
+      border-bottom: none;
+      border-left: 1px solid #000;
+      border-right: 1px solid #000;
+    }
+
+    .footer {
+      margin-top: 40px;
+      border-top: 1px solid #999;
+      padding-top: 10px;
+      text-align: center;
+      font-size: 11px;
+      color: #333;
+      direction: ltr;
+      line-height: 1.5;
+    }
+
     @page {
       size: A4 portrait;
-      margin: 5mm;
-      /* ترك هامش 5 ملم آمن للطابعة */
+      margin: 8mm;
     }
 
     @media print {
-
       html,
       body {
-        width: 100% !important;
         background: #fff !important;
-        margin: 0 !important;
-        padding: 0 !important;
       }
 
       .screen-toolbar {
@@ -355,37 +296,24 @@
       }
 
       .print-root {
-        width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
       }
 
       .invoice-page {
-        width: 100% !important;
-        min-height: auto !important;
-        /* السماح للمتصفح بحساب الارتفاع */
-        padding: 0 !important;
         margin: 0 !important;
-        border: none !important;
+        padding: 0 !important;
         box-shadow: none !important;
-        overflow: visible !important;
-        /* إظهار أي محتوى مخفي */
       }
 
-      /* لضمان طباعة الألوان بدقة */
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         forced-color-adjust: none;
       }
-
-      .cyan-bg {
-        background-color: #a8f4f4 !important;
-      }
     }
   </style>
 </head>
-
 <body>
   <div class="screen-toolbar">
     <div class="title">{{ title }}</div>
@@ -394,244 +322,254 @@
 
   <div class="print-root">
     <div class="invoice-page">
-      <div class="page-content">
-        <div class="company-header cyan-bg thick-border">
-          <div class="en-info">
-            <div>{{ invoice.company.en_name|default:"Al Diyar Al Amerah Trading Company" }}</div>
-            <div>{{ invoice.company.address|default:"Jeddah - Al-Balad District - Al-Alawi Market" }}</div>
-            <div>VAT {{ invoice.company.vat_number|default:"312014639200003" }}</div>
-            <div>C.R {{ invoice.company.cr_number|default:"1010973857" }}</div>
-            <div>Tel: {{ invoice.company.phone|default:"0561599947" }}</div>
-          </div>
-          <div class="ar-info">
-            <div>{{ invoice.company.name|default:"شركة الديار العامرة التجارية" }}</div>
-            <div>العنوان : {{ invoice.company.address|default:"جده - حي البلد - سوق العلوي" }}</div>
-            <div>الرقم الضريبي: {{ invoice.company.vat_number|default:"312014639200003" }}</div>
-            <div>السجل التجاري {{ invoice.company.cr_number|default:"1010973857" }}</div>
-            <div>هاتف: {{ invoice.company.phone|default:"0561599947" }}</div>
-          </div>
-        </div>
-
-        <div class="middle-row">
-          <div class="qr-code">
-            {% if invoice.company and invoice.company.vat_number %}
-            <img src="{% url 'generate_qr_code' invoice.id %}" alt="QR Code">
-            {% else %}
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=VAT:312014639200003" alt="QR Code">
-            {% endif %}
-          </div>
-
-          <div class="invoice-title">
-            <div class="ar">فاتورة ضريبية</div>
-            <div class="en">Tax Invoice</div>
-          </div>
-
-          <div class="location-box cyan-bg thick-border">
-            <div class="location-box-top">
-              <span>المدينة - {{ invoice.company.city|default:"جده" }}</span>
-              <span>المنطقة - {{ invoice.company.region|default:"جده" }}</span>
-              <span>الدولة - {{ invoice.company.country|default:"السعودية" }}</span>
+      <div class="invoice-container">
+        <div class="header">
+          <div class="logo-area">
+            <div class="logo-row">
+              <div class="logo-bars">
+                <div class="logo-bar bar1"></div>
+                <div class="logo-bar bar2"></div>
+                <div class="logo-bar bar3"></div>
+                <div class="logo-bar bar4"></div>
+              </div>
+              <div class="logo-text-ar">
+                {{ invoice.company.name|default:"شركة الديار العامرة التجارية" }}<br>
+                <span style="font-size: 8px; font-weight: 400;">
+                  {{ invoice.company.address|default:"جدة - حي البلد - سوق العلوي" }}
+                </span>
+              </div>
             </div>
-            <div class="location-box-center">الحي - {{ invoice.company.district|default:"حي البلد" }}</div>
-            <div class="location-box-center">رقم المبنى - {{ invoice.company.building_number|default:"3382" }} الرمز
-              البريدي - {{ invoice.company.postal_code|default:"22236" }}</div>
+            <div class="logo-text-en">{{ invoice.company.en_name|default:"AL DIYAR AL AMERAH TRADING COMPANY" }}</div>
+            <div class="logo-sub">SERVICES AND TRADING COMPANY</div>
+          </div>
+          <div class="title-area">
+            <h1>فاتورة ضريبية<br>TAX INVOICE</h1>
           </div>
         </div>
 
-        <div class="invoice-type-title">نوع الفاتورة {{ invoice.get_invoice_type_display|default:"فاتورة مبيعات" }}
+        <div class="invoice-bar">
+          <span>Invoice Number: {{ invoice.invoice_number|default:"100" }}</span>
+          <span dir="rtl">رقم الفاتورة: {{ invoice.invoice_number|default:"100" }}</span>
         </div>
 
-        <table class="info-table">
+        <table>
+          <colgroup>
+            <col style="width: 11%;">
+            <col style="width: 14%;">
+            <col style="width: 8%;">
+            <col style="width: 34%;">
+            <col style="width: 8%;">
+            <col style="width: 14%;">
+            <col style="width: 11%;">
+          </colgroup>
           <tbody>
-            <tr>
-              <td class="col-en">Customer</td>
-              <td class="col-val">{{ party.name|default:"" }}</td>
-              <td class="col-ar middle-divider">اسم العميل</td>
-              <td class="col-en">Inoivce NO</td>
-              <td class="col-val">{{ invoice.invoice_number|default:"100" }}</td>
-              <td class="col-ar">رقم الفاتورة</td>
+            <tr class="header-row">
+              <td colspan="3" class="text-left">Our Details</td>
+              <td colspan="4" class="text-right" dir="rtl">تفاصيل شركتنا</td>
             </tr>
             <tr>
-              <td class="col-en">Address</td>
-              <td class="col-val">{{ party.address|default:"" }}</td>
-              <td class="col-ar middle-divider">عنوان العميل</td>
-              <td class="col-en">Issue Date</td>
-              <td class="col-val">{{ invoice.invoice_date|date:"Y/m/d"|default:"2026/03/08" }}</td>
-              <td class="col-ar">تاريخ الاصدار</td>
+              <td class="bg-green text-left">Name</td>
+              <td colspan="5" class="text-center">{{ invoice.company.name|default:"شركة الديار العامرة التجارية" }}</td>
+              <td class="bg-green text-right" dir="rtl">الاسم</td>
             </tr>
             <tr>
-              <td class="col-en">VatNoCust</td>
-              <td class="col-val">{{ party.vat_number|default:"" }}</td>
-              <td class="col-ar middle-divider">الرقم الضريبي للعميل</td>
-              <td class="col-en">Payment method</td>
-              <td class="col-val">{{ invoice.payment_method.name_ar|default:"أجل" }}</td>
-              <td class="col-ar">طريقة الدفع</td>
+              <td class="bg-green text-left">Street Name</td>
+              <td colspan="5" class="text-center" dir="rtl">{{ invoice.company.address|default:"- جدة - حي البلد - سوق العلوي" }}</td>
+              <td class="bg-green text-right" dir="rtl">اسم الشارع</td>
             </tr>
             <tr>
-              <td class="col-en">C.R</td>
-              <td class="col-val">{{ party.cr_number|default:"" }}</td>
-              <td class="col-ar middle-divider">السجل التجاري للعميل</td>
-              <td class="col-en"></td>
-              <td class="col-val">ريال سعودي</td>
-              <td class="col-ar">العملة</td>
+              <td class="bg-green text-left">Building No</td>
+              <td>{{ invoice.company.building_number|default:"" }}</td>
+              <td class="bg-green text-left">City</td>
+              <td class="text-center" dir="rtl">{{ invoice.company.city|default:"- جدة" }}</td>
+              <td class="bg-green text-right" dir="rtl">المدينة</td>
+              <td>{{ invoice.company.building_number|default:"" }}</td>
+              <td class="bg-green text-right" dir="rtl">رقم المبني</td>
             </tr>
             <tr>
-              <td class="col-en"></td>
-              <td class="col-val">{{ invoice.branch|default:"" }}</td>
-              <td class="col-ar middle-divider">الفرع</td>
-              <td class="col-en">Date Due</td>
-              <td class="col-val">{{ invoice.due_date|date:"Y/m/d"|default:"" }}</td>
-              <td class="col-ar">تاريخ الاستحقاق</td>
+              <td class="bg-green text-left">Addl. No</td>
+              <td></td>
+              <td class="bg-green text-left">District</td>
+              <td class="text-center" dir="rtl">{{ invoice.company.district|default:"- حي البلد" }}</td>
+              <td class="bg-green text-right" dir="rtl">الحي</td>
+              <td></td>
+              <td class="bg-green text-right" dir="rtl">الرقم الاضافي</td>
             </tr>
             <tr>
-              <td class="col-en">Customer No</td>
-              <td class="col-val">{{ party.phone|default:"" }}</td>
-              <td class="col-ar middle-divider">رقم جوال العميل</td>
-              <td class="col-en">P.O. No</td>
-              <td class="col-val"></td>
-              <td class="col-ar">رقم طلب العميل</td>
+              <td class="bg-green text-left">Postal Code</td>
+              <td>{{ invoice.company.postal_code|default:"22236" }}</td>
+              <td class="bg-green text-left">Country</td>
+              <td class="text-center">{{ invoice.company.country|default:"SA" }}</td>
+              <td class="bg-green text-right" dir="rtl">الدولة</td>
+              <td>{{ invoice.company.postal_code|default:"22236" }}</td>
+              <td class="bg-green text-right" dir="rtl">الرمز البريدي</td>
             </tr>
             <tr>
-              <td class="col-en">Postal code</td>
-              <td class="col-val">{{ party.postal_code|default:"22233" }}</td>
-              <td class="col-ar middle-divider">الرمز البريدي للعميل</td>
-              <td class="col-en">Billing time</td>
-              <td class="col-val">{{ invoice.invoice_date|date:"A h : i Y/m/d"|default:"pm 11 : 11 2026/03/08" }}</td>
-              <td class="col-ar">وقت الفاتورة</td>
-            </tr>
-            <tr>
-              <td class="col-en">Client's neighborhood</td>
-              <td class="col-val">{{ party.district|default:"" }}</td>
-              <td class="col-ar middle-divider">الحي للعميل</td>
-              <td class="col-en">The seller</td>
-              <td class="col-val">{{ invoice.company.invoice_seller_name|default:"الإدارة الرئيسية" }}</td>
-              <td class="col-ar">البائع</td>
-            </tr>
-            <tr>
-              <td class="col-en">Customer Street</td>
-              <td class="col-val">{{ party.address_line|default:"" }}</td>
-              <td class="col-ar middle-divider">شارع العميل</td>
-              <td class="col-en">Version number</td>
-              <td class="col-val">1</td>
-              <td class="col-ar">رقم النسخة</td>
-            </tr>
-            <tr>
-              <td class="col-en">Customer building no</td>
-              <td class="col-val">{{ party.building_number|default:"2829" }}</td>
-              <td class="col-ar middle-divider">رقم مبنى العميل</td>
-              <td class="col-en">page number</td>
-              <td class="col-val">1</td>
-              <td class="col-ar">رقم الصفحة</td>
+              <td class="bg-green text-left">VAT No</td>
+              <td class="text-center">{{ invoice.company.vat_number|default:"312014639200003" }}</td>
+              <td class="bg-green text-left">CR No</td>
+              <td class="text-center">{{ invoice.company.cr_number|default:"1010973857" }}</td>
+              <td class="bg-green text-right" dir="rtl">س.ت.</td>
+              <td class="text-center">{{ invoice.company.cr_number|default:"1010973857" }}</td>
+              <td class="bg-green text-right" dir="rtl">الرقم الضريبي</td>
             </tr>
           </tbody>
         </table>
 
-        <table class="items-table">
+        <table>
           <colgroup>
             <col style="width: 11%;">
-            <col style="width: 10%;">
+            <col style="width: 14%;">
+            <col style="width: 8%;">
+            <col style="width: 34%;">
+            <col style="width: 8%;">
+            <col style="width: 14%;">
             <col style="width: 11%;">
+          </colgroup>
+          <tbody>
+            <tr class="header-row">
+              <td colspan="3" class="text-left">Client Details</td>
+              <td colspan="4" class="text-right" dir="rtl">تفاصيل العميل</td>
+            </tr>
+            <tr>
+              <td class="bg-green text-left">Name</td>
+              <td colspan="5" class="text-center">{{ party.name|default:"العميل النقدي" }}</td>
+              <td class="bg-green text-right" dir="rtl">الاسم</td>
+            </tr>
+            <tr>
+              <td class="bg-green text-left">Street Name</td>
+              <td colspan="5" class="text-center" dir="rtl">{{ party.address|default:"-" }}</td>
+              <td class="bg-green text-right" dir="rtl">اسم الشارع</td>
+            </tr>
+            <tr>
+              <td class="bg-green text-left">Building No</td>
+              <td>{{ party.building_number|default:"" }}</td>
+              <td class="bg-green text-left">City</td>
+              <td class="text-center" dir="rtl">{{ party.city|default:"- جدة" }}</td>
+              <td class="bg-green text-right" dir="rtl">المدينة</td>
+              <td>{{ party.building_number|default:"" }}</td>
+              <td class="bg-green text-right" dir="rtl">رقم المبني</td>
+            </tr>
+            <tr>
+              <td class="bg-green text-left">Addl. No</td>
+              <td></td>
+              <td class="bg-green text-left">District</td>
+              <td class="text-center" dir="rtl">{{ party.district|default:"-" }}</td>
+              <td class="bg-green text-right" dir="rtl">الحي</td>
+              <td></td>
+              <td class="bg-green text-right" dir="rtl">الرقم الاضافي</td>
+            </tr>
+            <tr>
+              <td class="bg-green text-left">Postal Code</td>
+              <td>{{ party.postal_code|default:"" }}</td>
+              <td class="bg-green text-left">Country</td>
+              <td class="text-center">{{ party.country|default:"SA" }}</td>
+              <td class="bg-green text-right" dir="rtl">الدولة</td>
+              <td>{{ party.postal_code|default:"" }}</td>
+              <td class="bg-green text-right" dir="rtl">الرمز البريدي</td>
+            </tr>
+            <tr>
+              <td class="bg-green text-left">VAT No</td>
+              <td class="text-center">{{ party.vat_number|default:"" }}</td>
+              <td class="bg-green text-left">CR No</td>
+              <td class="text-center">{{ party.cr_number|default:"" }}</td>
+              <td class="bg-green text-right" dir="rtl">س.ت.</td>
+              <td class="text-center">{{ party.cr_number|default:"" }}</td>
+              <td class="bg-green text-right" dir="rtl">الرقم الضريبي</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table>
+          <tr>
+            <th class="bg-green" style="width: 33.33%;">تاريخ الفاتورة - Invoice Date</th>
+            <th class="bg-green" style="width: 33.33%;">تاريخ التسليم - Supply Date</th>
+            <th class="bg-green" style="width: 33.33%;">رقم أمر الشراء - Contract / PO No</th>
+          </tr>
+          <tr>
+            <td class="text-center">{{ invoice.invoice_date|date:"Y-m-d H:i:s" }}</td>
+            <td class="text-center"></td>
+            <td class="text-center">--</td>
+          </tr>
+        </table>
+
+        <table>
+          <colgroup>
+            <col style="width: 3%;">
+            <col style="width: 36%;">
+            <col style="width: 5%;">
             <col style="width: 9%;">
-            <col style="width: 9%;">
-            <col style="width: 7%;">
-            <col style="width: 27%;">
-            <col style="width: 10%;">
-            <col style="width: 6%;">
+            <col style="width: 15%;">
+            <col style="width: 16%;">
+            <col style="width: 16%;">
           </colgroup>
           <thead>
             <tr>
-              <th>الاجمالي النهائي</th>
-              <th>القيمة المضافة</th>
-              <th>الاجمالي</th>
-              <th>سعر الوحدة</th>
-              <th>الكمية</th>
-              <th>الوحدة</th>
-              <th>اسم الصنف</th>
-              <th>رقم الصنف</th>
-              <th>SL</th>
+              <th class="bg-green">#</th>
+              <th class="bg-green" dir="rtl">الوصف<br>DESCRIPTION</th>
+              <th class="bg-green">عدد<br>QTY</th>
+              <th class="bg-green" dir="rtl">سعر الوحدة<br>UNIT PRICE</th>
+              <th class="bg-green" dir="rtl">المبلغ الخاضع للضريبة<br>TAXABLE AMOUNT</th>
+              <th class="bg-green" dir="rtl">الضريبة @ نسبة الضريبة<br>TAX @ TAX RATE</th>
+              <th class="bg-green" dir="rtl">المجموع<br>TOTAL</th>
             </tr>
           </thead>
           <tbody>
             {% for item in first_page_items %}
             <tr>
-              <td>{{ item.total_with_tax|floatformat:2 }}</td>
-              <td>{{ item.item_tax_amount|floatformat:2 }}</td>
-              <td>{{ item.total_before_tax|floatformat:2 }}</td>
-              <td>{{ item.unit_price|floatformat:2 }}</td>
-              <td>{{ item.quantity|floatformat:2 }}</td>
-              <td>
-                {% if item.unit %}
-                {{ item.unit.larger_unit_abbreviation }}
-                {% elif item.product.unit %}
-                {{ item.product.unit.abbreviation }}
-                {% endif %}
-              </td>
-              <td class="name-cell">{{ item.product.name_ar|default:"-" }}</td>
-              <td>{{ item.product.serial_number|default:"-" }}</td>
-              <td>{{ forloop.counter }}</td>
+              <td class="text-center">{{ forloop.counter }}</td>
+              <td class="text-right bold" dir="rtl">{{ item.product.name_ar|default:"-" }}</td>
+              <td class="text-center bold">{{ item.quantity|floatformat:2 }}</td>
+              <td class="text-center bold">{{ item.unit_price|floatformat:2 }}</td>
+              <td class="text-center bold">{{ item.total_before_tax|floatformat:2 }}</td>
+              <td class="text-center bold">{{ item.item_tax_amount|floatformat:2 }} @{{ invoice.tax_rate|floatformat:0 }}%</td>
+              <td class="text-center bold">{{ item.total_with_tax|floatformat:2 }}</td>
             </tr>
             {% empty %}
             <tr>
-              <td colspan="9">لا توجد بنود في هذه الفاتورة.</td>
+              <td colspan="7" class="text-center">لا توجد بنود في هذه الفاتورة.</td>
             </tr>
             {% endfor %}
 
-            {% if show_filler_row and total_pages == 1 %}
-            <tr class="filler-row">
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
+            {% if total_pages == 1 %}
+            <tr class="spacer-row">
+              <td colspan="7"></td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-center">إجمالي القيمة بدون الضريبة / Subtotal Excl. VAT</td>
+              <td class="text-center">{{ invoice.subtotal_before_tax|floatformat:2 }}</td>
+              <td rowspan="4" class="qr-cell">
+                {% if invoice.company and invoice.company.vat_number %}
+                <img src="{% url 'generate_qr_code' invoice.id %}" alt="QR Code" class="qr-img">
+                {% else %}
+                <div class="qr-placeholder">QR</div>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-center">المبلغ خاضع للضريبة / Taxable Amount</td>
+              <td class="text-center">{{ invoice.subtotal_before_tax|floatformat:2 }}</td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-center">إجمالي الضريبة / Total VAT</td>
+              <td class="text-center">{{ invoice.tax_amount|floatformat:2 }}</td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-center">المجموع مع الضريبة / Total Including VAT</td>
+              <td class="text-center">{{ invoice.total_amount|floatformat:2 }}</td>
             </tr>
             {% endif %}
           </tbody>
         </table>
 
         {% if total_pages == 1 %}
-        <table class="totals-table">
-          <colgroup>
-            <col style="width: 45%;">
-            <col style="width: 15%;">
-            <col style="width: 25%;">
-            <col style="width: 15%;">
-          </colgroup>
-          <tbody>
-            <tr>
-              <td></td>
-              <td>{{ invoice.subtotal_before_tax|floatformat:2 }}</td>
-              <td>Total VAT.Excl</td>
-              <td>الاجمالي</td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>{{ invoice.discount|floatformat:2 }}</td>
-              <td>Discount allowed</td>
-              <td>الخصم</td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>{{ invoice.tax_amount|floatformat:2 }}</td>
-              <td>VAT ({{ invoice.tax_rate|floatformat:0 }}%)</td>
-              <td>ضريبة القيمة المضافة ({{ invoice.tax_rate|floatformat:0 }}%)</td>
-            </tr>
-            <tr>
-              <td>{{ total_words|default:"" }}</td>
-              <td>{{ invoice.total_amount|floatformat:2 }}</td>
-              <td>Balance Due</td>
-              <td>الاجمالي النهائي</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="bank-panel cyan-bg thick-border">
-          <div>{{ invoice.company.bank_name|default:"بنك الرياض" }}</div>
-          <div>رقم الحساب : {{ invoice.company.bank_account_number|default:"1574995589940" }}</div>
-          <div>الايبان: {{ invoice.company.iban|default:"SA4320000001574995589940" }}</div>
+        <div class="footer">
+          CR# {{ invoice.company.cr_number|default:"1010973857" }} -
+          Phone {{ invoice.company.phone|default:"0561599947" }} -
+          Address: {{ invoice.company.address|default:"جدة - حي البلد - سوق العلوي" }} -
+          VAT# {{ invoice.company.vat_number|default:"312014639200003" }}
+          <br>
+          1/{{ total_pages }}
         </div>
         {% endif %}
       </div>
@@ -639,97 +577,87 @@
 
     {% for page_items in remaining_item_pages %}
     <div class="invoice-page">
-      <div class="page-content">
-        <div class="continued-note">تكملة الفاتورة رقم {{ invoice.invoice_number }}</div>
+      <div class="invoice-container">
+        <div class="continued-note">تكملة الفاتورة رقم {{ invoice.invoice_number|default:"100" }}</div>
 
-        <table class="items-table">
+        <div class="invoice-bar">
+          <span>Invoice Number: {{ invoice.invoice_number|default:"100" }}</span>
+          <span dir="rtl">رقم الفاتورة: {{ invoice.invoice_number|default:"100" }}</span>
+        </div>
+
+        <table>
           <colgroup>
-            <col style="width: 11%;">
-            <col style="width: 10%;">
-            <col style="width: 11%;">
+            <col style="width: 3%;">
+            <col style="width: 36%;">
+            <col style="width: 5%;">
             <col style="width: 9%;">
-            <col style="width: 9%;">
-            <col style="width: 7%;">
-            <col style="width: 27%;">
-            <col style="width: 10%;">
-            <col style="width: 6%;">
+            <col style="width: 15%;">
+            <col style="width: 16%;">
+            <col style="width: 16%;">
           </colgroup>
           <thead>
             <tr>
-              <th>الاجمالي النهائي</th>
-              <th>القيمة المضافة</th>
-              <th>الاجمالي</th>
-              <th>سعر الوحدة</th>
-              <th>الكمية</th>
-              <th>الوحدة</th>
-              <th>اسم الصنف</th>
-              <th>رقم الصنف</th>
-              <th>SL</th>
+              <th class="bg-green">#</th>
+              <th class="bg-green" dir="rtl">الوصف<br>DESCRIPTION</th>
+              <th class="bg-green">عدد<br>QTY</th>
+              <th class="bg-green" dir="rtl">سعر الوحدة<br>UNIT PRICE</th>
+              <th class="bg-green" dir="rtl">المبلغ الخاضع للضريبة<br>TAXABLE AMOUNT</th>
+              <th class="bg-green" dir="rtl">الضريبة @ نسبة الضريبة<br>TAX @ TAX RATE</th>
+              <th class="bg-green" dir="rtl">المجموع<br>TOTAL</th>
             </tr>
           </thead>
           <tbody>
             {% for item in page_items %}
             <tr>
-              <td>{{ item.total_with_tax|floatformat:2 }}</td>
-              <td>{{ item.item_tax_amount|floatformat:2 }}</td>
-              <td>{{ item.total_before_tax|floatformat:2 }}</td>
-              <td>{{ item.unit_price|floatformat:2 }}</td>
-              <td>{{ item.quantity|floatformat:2 }}</td>
-              <td>
-                {% if item.unit %}
-                {{ item.unit.larger_unit_abbreviation }}
-                {% elif item.product.unit %}
-                {{ item.product.unit.abbreviation }}
-                {% endif %}
-              </td>
-              <td class="name-cell">{{ item.product.name_ar|default:"-" }}</td>
-              <td>{{ item.product.serial_number|default:"-" }}</td>
-              <td>{{ forloop.counter }}</td>
+              <td class="text-center">{{ forloop.counter }}</td>
+              <td class="text-right bold" dir="rtl">{{ item.product.name_ar|default:"-" }}</td>
+              <td class="text-center bold">{{ item.quantity|floatformat:2 }}</td>
+              <td class="text-center bold">{{ item.unit_price|floatformat:2 }}</td>
+              <td class="text-center bold">{{ item.total_before_tax|floatformat:2 }}</td>
+              <td class="text-center bold">{{ item.item_tax_amount|floatformat:2 }} @{{ invoice.tax_rate|floatformat:0 }}%</td>
+              <td class="text-center bold">{{ item.total_with_tax|floatformat:2 }}</td>
             </tr>
             {% endfor %}
+
+            {% if forloop.last %}
+            <tr class="spacer-row">
+              <td colspan="7"></td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-center">إجمالي القيمة بدون الضريبة / Subtotal Excl. VAT</td>
+              <td class="text-center">{{ invoice.subtotal_before_tax|floatformat:2 }}</td>
+              <td rowspan="4" class="qr-cell">
+                {% if invoice.company and invoice.company.vat_number %}
+                <img src="{% url 'generate_qr_code' invoice.id %}" alt="QR Code" class="qr-img">
+                {% else %}
+                <div class="qr-placeholder">QR</div>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-center">المبلغ خاضع للضريبة / Taxable Amount</td>
+              <td class="text-center">{{ invoice.subtotal_before_tax|floatformat:2 }}</td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-center">إجمالي الضريبة / Total VAT</td>
+              <td class="text-center">{{ invoice.tax_amount|floatformat:2 }}</td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-center">المجموع مع الضريبة / Total Including VAT</td>
+              <td class="text-center">{{ invoice.total_amount|floatformat:2 }}</td>
+            </tr>
+            {% endif %}
           </tbody>
         </table>
 
         {% if forloop.last %}
-        <table class="totals-table">
-          <colgroup>
-            <col style="width: 45%;">
-            <col style="width: 15%;">
-            <col style="width: 25%;">
-            <col style="width: 15%;">
-          </colgroup>
-          <tbody>
-            <tr>
-              <td></td>
-              <td>{{ invoice.subtotal_before_tax|floatformat:2 }}</td>
-              <td>Total VAT.Excl</td>
-              <td>الاجمالي</td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>{{ invoice.discount|floatformat:2 }}</td>
-              <td>Discount allowed</td>
-              <td>الخصم</td>
-            </tr>
-            <tr>
-              <td></td>
-              <td>{{ invoice.tax_amount|floatformat:2 }}</td>
-              <td>VAT ({{ invoice.tax_rate|floatformat:0 }}%)</td>
-              <td>ضريبة القيمة المضافة ({{ invoice.tax_rate|floatformat:0 }}%)</td>
-            </tr>
-            <tr>
-              <td>{{ total_words|default:"" }}</td>
-              <td>{{ invoice.total_amount|floatformat:2 }}</td>
-              <td>Balance Due</td>
-              <td>الاجمالي النهائي</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="bank-panel cyan-bg thick-border">
-          <div>{{ invoice.company.bank_name|default:"بنك الرياض" }}</div>
-          <div>رقم الحساب : {{ invoice.company.bank_account_number|default:"1574995589940" }}</div>
-          <div>الايبان: {{ invoice.company.iban|default:"SA4320000001574995589940" }}</div>
+        <div class="footer">
+          CR# {{ invoice.company.cr_number|default:"1010973857" }} -
+          Phone {{ invoice.company.phone|default:"0561599947" }} -
+          Address: {{ invoice.company.address|default:"جدة - حي البلد - سوق العلوي" }} -
+          VAT# {{ invoice.company.vat_number|default:"312014639200003" }}
+          <br>
+          {{ forloop.counter|add:"1" }}/{{ total_pages }}
         </div>
         {% endif %}
       </div>
@@ -737,5 +665,4 @@
     {% endfor %}
   </div>
 </body>
-
 </html>

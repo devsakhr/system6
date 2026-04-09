@@ -1,282 +1,399 @@
-{% extends 'base.html' %}
-{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كشف حساب العميل</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Tahoma, sans-serif;
+            background: #f4f4f4;
+            color: #000;
+        }
+        body {
+            padding: 16px;
+        }
+        .print-toolbar {
+            width: min(297mm, calc(100vw - 32px));
+            margin: 0 auto 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .print-button {
+            border: none;
+            background: #0d6efd;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .sheet {
+            width: min(297mm, calc(100vw - 32px));
+            min-height: 210mm;
+            margin: 0 auto 18px;
+            background: #fff;
+            padding: 12mm 14mm;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.10);
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .sheet.sheet-break-before {
+            page-break-before: always;
+            break-before: page;
+        }
+        .sheet-header {
+            display: grid;
+            grid-template-columns: 1fr 230px;
+            gap: 32px;
+            align-items: start;
+            margin-bottom: 34px;
+        }
+        .company-block {
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.7;
+            padding-top: 8px;
+        }
+        .company-block strong {
+            font-size: 18px;
+        }
+        .logo-wrapper {
+            border-top: 1px solid #ccc;
+            border-bottom: 1px solid #ccc;
+            padding: 10px 0;
+            width: 230px;
+            justify-self: end;
+        }
+        .logo-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .logo-bars {
+            display: flex;
+            align-items: flex-end;
+            height: 30px;
+            margin-bottom: 5px;
+        }
+        .logo-bar { width: 6px; margin-right: 3px; }
+        .bar1 { height: 12px; background: #c1a052; }
+        .bar2 { height: 18px; background: #2b5999; }
+        .bar3 { height: 24px; background: #c1a052; }
+        .bar4 { height: 30px; background: #2b5999; }
+        .logo-text-ar {
+            font-size: 12px;
+            font-weight: bold;
+            color: #1a4273;
+            text-align: right;
+            line-height: 1.2;
+        }
+        .logo-text-en {
+            font-size: 10px;
+            font-weight: bold;
+            color: #1a4273;
+            margin-top: 2px;
+        }
+        .logo-sub {
+            font-size: 7px;
+            color: #666;
+        }
+        .top-section {
+            display: grid;
+            grid-template-columns: 280px 1fr 220px;
+            gap: 28px;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+        .amount-box-container {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .amount-table {
+            border-collapse: collapse;
+            border: 1.5px solid #000;
+            text-align: center;
+        }
+        .amount-table th,
+        .amount-table td {
+            border: 1px solid #000;
+            padding: 4px 20px;
+            font-size: 12px;
+            font-weight: normal;
+        }
+        .title-area {
+            text-align: center;
+        }
+        .title-area h1 {
+            font-size: 24px;
+            margin: 0 0 4px 0;
+            line-height: 1.2;
+        }
+        .title-area h2 {
+            font-size: 18px;
+            margin: 0;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+        .meta-info {
+            display: grid;
+            grid-template-columns: auto auto auto;
+            gap: 8px 14px;
+            font-size: 14px;
+            align-items: center;
+        }
+        .meta-info div:nth-child(3n) {
+            text-align: right;
+        }
+        .data-row {
+            display: grid;
+            grid-template-columns: 170px 1fr 170px;
+            gap: 14px;
+            align-items: end;
+            margin-bottom: 26px;
+        }
+        .label-en {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .label-ar {
+            text-align: right;
+            direction: rtl;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .value-dotted {
+            border-bottom: 1.5px dotted #000;
+            min-height: 28px;
+            text-align: center;
+            padding: 0 8px 4px;
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+        .sum-row {
+            align-items: center;
+        }
+        .sum-row .value-dotted {
+            border-bottom: none;
+            position: relative;
+            padding-bottom: 8px;
+        }
+        .sum-row .value-dotted::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-bottom: 1.5px dotted #000;
+        }
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: end;
+            margin-top: 58px;
+            margin-bottom: 34px;
+        }
+        .signature-block {
+            display: flex;
+            align-items: end;
+        }
+        .signature-line {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            margin: 0 16px;
+            min-height: 20px;
+            text-align: center;
+            padding-bottom: 2px;
+        }
+        .receiver-en {
+            min-width: 92px;
+            line-height: 1.4;
+        }
+        .receiver-ar {
+            min-width: 68px;
+            line-height: 1.4;
+            text-align: right;
+        }
+        .sheet-footer {
+            border-top: 1px solid #000;
+            text-align: center;
+            padding-top: 10px;
+            font-size: 12px;
+        }
+        @media print {
+            html, body {
+                background: #fff;
+            }
+            body {
+                padding: 0;
+            }
+            .print-toolbar {
+                display: none;
+            }
+            .sheet {
+                width: auto;
+                min-height: auto;
+                margin: 0;
+                border: none;
+                box-shadow: none;
+                padding: 8mm 10mm 6mm;
+            }
+            .sheet.sheet-break-before {
+                page-break-before: always;
+                break-before: page;
+            }
+            .data-row {
+                margin-bottom: 18px;
+            }
+            .signatures {
+                margin-top: 34px;
+                margin-bottom: 20px;
+            }
+            @page {
+                size: A4 landscape;
+                margin: 8mm 10mm;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar">
+        <div>كشف حساب العميل</div>
+        <button type="button" class="print-button" onclick="window.print();">طباعة</button>
+    </div>
 
-{% block content %}
-<style>
-  /* تنسيق عام */
-  body {
-    font-family: 'Tahoma', sans-serif;
-    direction: rtl;
-    text-align: right;
-    margin: 0;
-    padding: 0;
-  }
-  .invoice-wrapper {
-    width: 800px;
-    margin: 20px auto;
-    background-color: #fff;
-  }
-  .invoice-container {
-    padding: 15px 20px;
-    border: 1px solid #000;
-    position: relative; /* قد يفيد عند إضافة ترويسة أو تذييل ثابت */
-    min-height: 100mm;  /* ارتفاع افتراضي */
-  }
+    {% for page in operation_pages %}
+    <div class="sheet{% if not forloop.first %} sheet-break-before{% endif %}">
+        <div class="sheet-header">
+            <div class="company-block" dir="rtl">
+                <strong>{{ company.name|default:"--" }}</strong><br>
+                {% if company_address_line %}{{ company_address_line }}<br>{% endif %}
+                {{ company.phone|default:"--" }}
+            </div>
 
-  /* ===== معلومات الشركة الأساسية (أعلى الكشف) ===== */
-  .top-header {
-    text-align: center;
-    margin-bottom: 10px;
-  }
-  .top-header .company-name {
-    font-size: 22px;
-    font-weight: bold;
-    margin: 0;
-  }
-  .top-header .company-subtitle {
-    font-size: 18px;
-    margin: 0;
-  }
-
-  /* ===== شريط العنوان (دفتر الأستاذ + الحساب + التاريخ) ===== */
-  .span-bar {
-    background-color: #4F81BD; /* اختر الدرجة اللونية المناسبة للتماشي مع التصميم */
-    color: #fff;
-    padding: 8px 10px;
-    margin-bottom: 10px;
-    text-align: center;
-    font-weight: bold;
-    border-radius: 4px; /* حواف دائرية بسيطة */
-  }
-  .span-bar .blue-bar span {
-    display: inline-block;
-    margin: 0 6px;
-  }
-
-  /* الجداول */
-  .table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 8px;
-  }
-  .table th,
-  .table td {
-    border: 1px solid #000;
-    padding: 6px;
-    font-size: 14px;
-    text-align: center;
-    vertical-align: middle;
-  }
-  .table th {
-    background-color: #f2f2f2;
-  }
-
-  /* زر الطباعة */
-  .print-button {
-    display: block;
-    margin: 15px auto;
-    padding: 8px 20px;
-    font-size: 14px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    cursor: pointer;
-  }
-  .print-button:hover {
-    background-color: #0056b3;
-  }
-
-   /* تنسيقات الطباعة */
-   
-    /* إعدادات الطباعة لتوافق مقاسات A4 */
-    @media print {
-      /* إخفاء العناصر غير المهمة */
-      body * {
-          visibility: hidden;
-      }
-      .invoice-wrapper, .invoice-wrapper * {
-          visibility: visible;
-      }
-      .invoice-container {
-          position: relative;  
-          width: 100% !important;
-          min-height: calc(297mm - 20mm); 
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100% !important;
-          border: none;
-          box-shadow: none;
-          padding: 0 10mm 20mm 10mm; /* ترك هامش سفلي لعدم تقطيع التذييل */
-          /* تجنب قطع الصفحة داخل الفاتورة */
-          page-break-inside: avoid;
-          overflow: visible !important;
-          border: none;
-          box-shadow: none;
-          padding: 0 10mm 20mm 10mm; /* ترك هامش سفلي لعدم تقطيع التذييل */
-          page-break-inside: avoid;
-      }
-      /* يمكن ضبط أبعاد html و body لتكون متوافقة مع A4 */
-       /* تثبيت التذييل في أسفل الفاتورة */
-       .invoice-footer {
-          position: absolute;
-          bottom: 0mm;  /* وضع التذييل على بعد هامش سفلي */
-          left: 0;
-          width: 100%;
-      }
-      .small-summary-table{
-          position: absolute;
-          bottom: 45mm;  /* وضع التذييل على بعد هامش سفلي */
-          left: 0;
-          width: 100%;
-      }
-      html, body {
-          width: 210mm;   /* عرض ورقة A4 */
-          height: 297mm;  /* طول ورقة A4 */
-          margin: 0;
-          padding: 0;
-      }
-      
-      @page {
-          size: A4 portrait;  /* استخدام A4 عمودي */
-          margin: 5mm;       /* هامش مناسب */
-      }
-      /* إخفاء زر الطباعة */
-      .print-button {
-          display: none;
-      }
-  }
-
-
-  
-  /* ===== إعدادات الطباعة (A4 عمودي) ===== */
-  @media print {
-      .invoice-container {
-        width: 100% !important;
-        border: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        page-break-inside: avoid;
-        overflow: visible !important;
-      }
-      html, body {
-        width: 100%;
-        height: auto;
-        margin: 0;
-        padding: 0;
-      }
-      @page {
-        size: A4 portrait;
-        margin: 10mm;
-      }
-    }
-
-</style>
-
-<div class="row">
-  <div class="col-12">
-    <div class="card shadow-sm mb-4">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h4 class="mb-0">كشف حساب العميل</h4>
-        <div>
-          <!-- زر للطباعة -->
-          <button type="button" class="btn btn-primary print-button" onclick="window.print();">
-            <i class="fas fa-print"></i> طباعة
-          </button>
+            <div class="logo-wrapper">
+                <div class="logo-area">
+                    <div style="display: flex; gap: 5px; align-items: center;">
+                        <div class="logo-bars">
+                            <div class="logo-bar bar1"></div>
+                            <div class="logo-bar bar2"></div>
+                            <div class="logo-bar bar3"></div>
+                            <div class="logo-bar bar4"></div>
+                        </div>
+                        <div class="logo-text-ar">
+                            {{ company.name|default:"الشركة" }}<br>
+                            <span style="font-size: 8px; font-weight: normal;">{{ company.en_name|default:"" }}</span>
+                        </div>
+                    </div>
+                    <div class="logo-text-en">{{ company.en_name|default:company.name|default:"COMPANY" }}</div>
+                    <div class="logo-sub">SERVICES AND TRADING COMPANY</div>
+                </div>
+            </div>
         </div>
-      </div>
+
+        <div class="top-section">
+            <div class="amount-box-container">
+                <span>Amount</span>
+                <table class="amount-table">
+                    <tr>
+                        <th>ريال/SAR</th>
+                        <th>هللة/Halala</th>
+                    </tr>
+                    <tr>
+                        <td>{{ page.operation_riyals }}</td>
+                        <td>{{ page.operation_halalas }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="title-area">
+                <h1>كشف حساب عميل</h1>
+                <h2>Customer Statement</h2>
+            </div>
+
+            <div class="meta-info">
+                <div>No.</div>
+                <div>{{ page.reference_number }}</div>
+                <div>رقم</div>
+
+                <div>Date</div>
+                <div>{{ page.date|date:"Y-m-d" }}</div>
+                <div>تاريخ</div>
+            </div>
+        </div>
+
+        <div class="data-row">
+            <div class="label-en">Received From</div>
+            <div class="value-dotted">{{ customer.name|default:"--" }}</div>
+            <div class="label-ar">استلمنا من</div>
+        </div>
+
+        <div class="data-row">
+            <div class="label-en">Operation</div>
+            <div class="value-dotted">{{ page.description }}</div>
+            <div class="label-ar">العملية</div>
+        </div>
+
+        <div class="data-row">
+            <div class="label-en">Operation Amount (SAR)</div>
+            <div class="value-dotted">{{ page.operation_amount|floatformat:2 }}</div>
+            <div class="label-ar">مبلغ العملية (ريال)</div>
+        </div>
+
+        <div class="data-row sum-row">
+            <div class="label-en">The sum of</div>
+            <div class="value-dotted">
+                {{ page.amount_text_ar }}<br>
+                {{ page.amount_text_en }}
+            </div>
+            <div class="label-ar">مبلغا وقدره</div>
+        </div>
+
+        <div class="data-row">
+            <div class="label-en">Debit (SAR)</div>
+            <div class="value-dotted">{{ page.debit|floatformat:2 }}</div>
+            <div class="label-ar">مدين (ريال)</div>
+        </div>
+
+        <div class="data-row">
+            <div class="label-en">Credit (SAR)</div>
+            <div class="value-dotted">{{ page.credit|floatformat:2 }}</div>
+            <div class="label-ar">دائن (ريال)</div>
+        </div>
+
+        <div class="data-row">
+            <div class="label-en">Running Balance (SAR)</div>
+            <div class="value-dotted">{{ page.balance|floatformat:2 }}</div>
+            <div class="label-ar">الرصيد التراكمي (ريال)</div>
+        </div>
+
+        <div class="signatures">
+            <div class="signature-block">
+                <span>Accountant</span>
+                <div class="signature-line"></div>
+                <span dir="rtl">المحاسب</span>
+            </div>
+
+            <div class="signature-block">
+                <div class="receiver-en">Receiver Sign<br>Received By</div>
+                <div class="signature-line">{{ company.name|default:"ADMIN" }}</div>
+                <div class="receiver-ar" dir="rtl">المستلم<br>المتلقي</div>
+            </div>
+        </div>
+
+        <div class="sheet-footer">{{ page.index }}/{{ statement_page_count }}</div>
     </div>
-  </div>
-</div>
-
-<div class="invoice-wrapper">
-  <div class="invoice-container">
-
-    <!-- ===== الجزء العلوي (مؤسسة حمد مسفر...) و(ستايلك الأقمشة) ===== -->
-    <div class="top-header">
-      <!-- يمكنك استبدال النص الثابت بقيم من متغيرات Django -->
-
-
-      {% if company.name %}       <p class="company-name">  {{ company.name }}</p>  {% endif %}
-
-    </div>
-
-    <!-- ===== الشريط الأزرق (دفتر الأستاذ + الحساب + التواريخ + العملة) ===== -->
-    <div class="span-bar">
-      <!-- يمكنك الاستفادة من متغيرات Django مثل: invoice_type_display أو customer.name إلخ. -->
-      <span>دفتر الأستاذ</span>
-      <br>
-      <span>     
-        {{ account_number }} - {{ customer.name }}
-    الحساب:  </span>
-
-      <div class="blue-bar">
-        {% if first_transaction_date %}
-
-      <span>اعتباراً من 
-
-        {{ first_transaction_date|date:"Y-m-d" }}
-      </span>
-      {% else %}
-      <p>لا توجد أي حركات سابقة.</p>
-    {% endif %}
-
-      <span>إلى تاريخ  {{ print_date|date:"Y-m-d" }}</span>
-      <span>العملة: ريال سعودي</span>
-    </div>
-  </div>
-
-
-    
-    <!-- ===== هنا يبدأ محتوى كشف الحساب ===== -->
-    <table class="table">
-      <thead>
-        <tr>
-          <th>التاريخ</th>
-          <th>البيان</th>
-          <th>مدين</th>
-          <th>دائن</th>
-          <th>الرصيد</th>
-
-        </tr>
-      </thead>
-      <tbody>
-        <!-- كرر الحركات من متغيرات Django -->
-        
-        {% for row in statement %}
-        <tr>
-          <td>{{ row.date|date:"Y-m-d" }}</td>
-          <td>{{ row.description }}</td>
-          <td>{{ row.debit|floatformat:2 }}</td>
-          <td>{{ row.credit|floatformat:2 }}</td>
-          <td>{{ row.balance|floatformat:2 }}</td>
-
-        </tr>
-        {% endfor %}
-       
-        <!-- ... إلخ -->
-      </tbody>
-      <tfoot>
-        <tr>
-          <th></th>
-          <th></th>
-
-          <th>مدين</th>
-          <th>دائن</th>
-          <th>الرصيد</th>
-
-        </tr>
-        <tr>
-          <th></th>
-          <th colspan="">المجموع</th>
-          <td>{{ total_debit|floatformat:2 }}</td>
-          <td>{{ total_credit|floatformat:2 }}</td>
-          <td>{{ final_balance|floatformat:2 }}</td>
-        </tr>
-      </tfoot>
-    </table>
-
-  </div> <!-- /invoice-container -->
-</div> <!-- /invoice-wrapper -->
-{% endblock %}
+    {% endfor %}
+</body>
+</html>
