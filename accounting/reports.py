@@ -120,12 +120,14 @@ def get_customer_statement(customer):
                 # ===== الخيار الثاني (اختياري): عرض حركة مزدوجة (فاتورة + سند قبض) =====
                 # لتوضيح كل الحركات حتى لو صارت صفر
                 transactions.append({
+                    'id': inv['id'],
                     'date': inv_date,
                     'description': f"فاتورة مبيعات نقدية #{inv_number}",
                     'debit': inv_amount,
                     'credit': Decimal('0.00'),
                 })
                 transactions.append({
+                    'id': inv['id'],
                     'date': inv_date,
                     'description': f"دفعة نقدية لفاتورة #{inv_number}",
                     'debit': Decimal('0.00'),
@@ -135,6 +137,7 @@ def get_customer_statement(customer):
             else:
                 # فاتورة مبيعات غير مدفوعة (آجلة) -> مدين
                 transactions.append({
+                    'id': inv['id'],
                     'date': inv_date,
                     'description': f"فاتورة مبيعات #{inv_number}",
                     'debit': inv_amount,
@@ -143,6 +146,7 @@ def get_customer_statement(customer):
         else:
             # مرتجع مبيعات -> دائن
             transactions.append({
+                'id': inv['id'],
                 'date': inv_date,
                 'description': f"مرتجع مبيعات #{inv_number}",
                 'debit': Decimal('0.00'),
@@ -159,6 +163,7 @@ def get_customer_statement(customer):
         if pay_type == 'receipt':
             # سند قبض -> دائن
             transactions.append({
+                'id': pay_id,
                 'date': pay_date,
                 'description': f"سند قبض #{pay_id}",
                 'debit': Decimal('0.00'),
@@ -167,6 +172,7 @@ def get_customer_statement(customer):
         else:
             # سند رد مبلغ -> مدين
             transactions.append({
+                'id': pay_id,
                 'date': pay_date,
                 'description': f"سند رد مبلغ #{pay_id}",
                 'debit': pay_amount,
@@ -177,12 +183,14 @@ def get_customer_statement(customer):
     def sort_key(item):
         d = item['date']
         if isinstance(d, datetime):
-            return d
+            normalized_date = d
         # إذا كان d من نوع date فقط، نحوله إلى datetime لضمان الفرز الصحيح
-        return datetime(d.year, d.month, d.day)
+        else:
+            normalized_date = datetime(d.year, d.month, d.day)
+        return (normalized_date, item['id'])
 
-    # ترتيب الحركات حسب التاريخ
-    transactions.sort(key=sort_key)
+    # ترتيب الحركات حسب التاريخ مع تثبيت ترتيب نفس اليوم
+    ordered_transactions = sorted(transactions, key=sort_key)
 
     # حساب الرصيد التراكمي + المجاميع
     balance = Decimal('0.00')
@@ -190,7 +198,7 @@ def get_customer_statement(customer):
     total_credit = Decimal('0.00')
     statement = []
 
-    for t in transactions:
+    for t in ordered_transactions:
         total_debit += t['debit']
         total_credit += t['credit']
         balance += (t['debit'] - t['credit'])
@@ -203,9 +211,12 @@ def get_customer_statement(customer):
             'balance': balance
         })
 
+    # عرض أحدث عملية أولًا مع الإبقاء على الرصيد المحسوب لكل عملية
+    statement.reverse()
+
     # استخراج تاريخ أول عملية
-    if transactions:
-        first_date = transactions[0]['date']
+    if ordered_transactions:
+        first_date = ordered_transactions[0]['date']
         if isinstance(first_date, datetime):
             first_transaction_date = first_date.date()
         else:

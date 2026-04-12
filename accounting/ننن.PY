@@ -8,12 +8,11 @@ from .forms import ReceiptVoucherForm, PaymentVoucherForm
 from invoices.models import ReceiptVoucher, PaymentVoucher
 
 # ========== سندات القبض ==========
-"""
 def receipt_voucher_list(request):
     """
     عرض قائمة سندات القبض
     """
-    vouchers = ReceiptVoucher.objects.all()
+    vouchers = ReceiptVoucher.objects.all().order_by('-date', '-id')
     return render(request, 'accounting_app/receipt_voucher_list.html', {
         'vouchers': vouchers
     })
@@ -72,7 +71,7 @@ def payment_voucher_list(request):
     """
     عرض قائمة سندات الصرف
     """
-    vouchers = PaymentVoucher.objects.all()
+    vouchers = PaymentVoucher.objects.all().order_by('-date', '-id')
     return render(request, 'accounting_app/payment_voucher_list.html', {
         'vouchers': vouchers
     })

@@ -1257,6 +1257,8 @@ def get_customer_statement_ledger(customer):
             'balance': balance
         })
 
+    statement.reverse()
+
     first_transaction_date = ledger_entries.first().date if ledger_entries.exists() else None
 
     return {
@@ -1304,6 +1306,7 @@ def get_customer_statement_no_ledger(customer):
         if inv_type == 'sales':
             # فاتورة مبيعات غير مدفوعة -> مدين
             transactions.append({
+                'id': inv['id'],
                 'date': inv_date,
                 'description': f"فاتورة مبيعات #{inv_number}",
                 'debit': inv_amount,
@@ -1312,6 +1315,7 @@ def get_customer_statement_no_ledger(customer):
         else:
             # مرتجع مبيعات -> دائن
             transactions.append({
+                'id': inv['id'],
                 'date': inv_date,
                 'description': f"مرتجع مبيعات #{inv_number}",
                 'debit': Decimal('0.00'),
@@ -1328,6 +1332,7 @@ def get_customer_statement_no_ledger(customer):
         if pay_type == 'receipt':
             # سند قبض -> دائن
             transactions.append({
+                'id': pay_id,
                 'date': pay_date,
                 'description': f"سند قبض #{pay_id}",
                 'debit': Decimal('0.00'),
@@ -1336,6 +1341,7 @@ def get_customer_statement_no_ledger(customer):
         else:
             # سند رد مبلغ -> مدين
             transactions.append({
+                'id': pay_id,
                 'date': pay_date,
                 'description': f"سند رد مبلغ #{pay_id}",
                 'debit': pay_amount,
@@ -1346,10 +1352,12 @@ def get_customer_statement_no_ledger(customer):
     def sort_key(item):
         d = item['date']
         if isinstance(d, datetime):
-            return d
-        return datetime(d.year, d.month, d.day)
+            normalized_date = d
+        else:
+            normalized_date = datetime(d.year, d.month, d.day)
+        return (normalized_date, item['id'])
 
-    transactions.sort(key=sort_key)
+    ordered_transactions = sorted(transactions, key=sort_key)
 
     # حساب الرصيد التراكمي
     balance = Decimal('0.00')
@@ -1357,7 +1365,7 @@ def get_customer_statement_no_ledger(customer):
     total_debit = Decimal('0.00')
     total_credit = Decimal('0.00')
 
-    for t in transactions:
+    for t in ordered_transactions:
         total_debit += t['debit']
         total_credit += t['credit']
         balance += (t['debit'] - t['credit'])
@@ -1370,9 +1378,11 @@ def get_customer_statement_no_ledger(customer):
             'balance': balance
         })
 
+    statement.reverse()
+
     return {
         'statement': statement,
-        'first_transaction_date': statement[0]['date'] if statement else None,
+        'first_transaction_date': ordered_transactions[0]['date'] if ordered_transactions else None,
         'print_date': timezone.now(),
         'total_debit': total_debit,
         'total_credit': total_credit,
@@ -1384,7 +1394,7 @@ def get_supplier_statement(supplier):
     """
     كشف حساب المورد بالاعتماد على دفتر الأستاذ المساعد (SupplierLedger).
     """
-    ledger_entries = SupplierLedger.objects.filter(supplier=supplier).order_by('date', 'id')
+    ledger_entries = SupplierLedger.objects.filter(supplier=supplier).order_by('-date', '-id')
     return ledger_entries
 
 

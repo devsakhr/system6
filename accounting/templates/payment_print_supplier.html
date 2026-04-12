@@ -3,409 +3,336 @@
 
 {% block content %}
 <style>
-  /* تنسيق عام */
   body {
-    font-family: 'Tahoma', sans-serif;
-    direction: rtl;
-    text-align: right;
-    margin: 0;
-    padding: 0;
+    background-color: #f8f9fa;
+  }
+  
+  .voucher-wrapper {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 20px auto;
+      background: #fff;
+      padding: 15mm 20mm;
+      box-sizing: border-box;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      font-family: 'Arial', 'Tahoma', sans-serif;
+      direction: ltr;
+      color: #000;
+  }
+  
+  .row-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 25px;
+      font-size: 13px;
+      position: relative;
+  }
+  .label-en {
+      white-space: nowrap;
+      padding-right: 15px;
+      font-weight: normal;
+  }
+  .label-ar {
+      white-space: nowrap;
+      padding-left: 15px;
+      direction: rtl;
+      font-weight: normal;
+  }
+  .dot-line {
+      flex-grow: 1;
+      border-bottom: 2px dotted #666;
+      margin: 0 5px;
+      position: relative;
+      top: -4px;
+  }
+  .value-text {
+      font-weight: bold;
+      text-align: center;
+      padding: 0 10px;
+      font-size: 14px;
   }
 
-  .invoice-wrapper {
-    width: 800px;
-    margin: 20px auto;
-    background-color: #fff;
-  }
-  .invoice-container {
-    padding: 15px 20px;
-    border: 1px solid #000;
-  }
-
-  /* فواصل */
-  hr {
-    border: 1px solid black;
-    margin: .1rem 0 !important;
-  }
-
-  /* معلومات الشركة */
-  .company-info {
-    text-align: center;
-    margin-bottom: 10px;
-    margin-top: 10px;
-  }
-  .company-info h2 {
-    font-weight: bold;
-    font-size: 22px;
-    margin: 0;
-  }
-  .company-info .header p {
-    margin: 2px 0;
-  }
-
-  /* عنوان السند */
-  .voucher-title {
-    text-align: center;
-    margin-bottom: 15px;
-  }
-  .voucher-title p {
-    font-size: 22px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    color: #0026ff;
-    margin: 0;
-  }
-  .voucher-type {
-    display: inline-block;
-    border: 2px solid #0026ff;
-    padding: 5px 15px;
-    font-size: 18px;
-    font-weight: bold;
-    color: #0026ff;
-    border-radius: 8px;
-  }
-
-  /* الجداول */
-  .table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 8px;
-  }
-  .td, .th td, .table th {
-    border: 1px solid #000;
-    padding: 6px;
-    font-size: 14px;
-    text-align: right;
-    vertical-align: middle;
-  }
-  .table th {
-    background-color: #f2f2f2;
-    text-align: center;
-  }
-  .info-table td {
-    width: 25%;
-    vertical-align: middle;
-  }
-  .details-table th {
-    text-align: center;
-  }
-  .details-table td {
-    text-align: center;
-  }
-
-  /* الملخص المالي */
-  .small-summary-table {
-    float: right;
-    width: 400px;
-    border: 1px solid #ddd;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    margin-top: 10px;
-  }
-  .small-summary-table table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .small-summary-table th,
-  .small-summary-table td {
-    padding: 2px 12px;
-    text-align: right;
-    font-size: 14px;
-    border-bottom: 1px solid #eee;
-  }
-  .small-summary-table tr:last-child td {
-    border-bottom: none;
-  }
-
-  /* تذييل */
-  .invoice-footer {
-    width: 100%;
-    margin-top: 20px;
-    padding-top: 10px;
-  }
-  .invoice-footer table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: center;
-  }
-  .footer-cell {
-    vertical-align: middle !important;
-    width: 33%;
-    font-size: 16px;
-    color: #0026ff;
-    font-weight: bold;
-    padding: 0 10px;
-  }
-  .line-wrapper {
-    display: flex;
-    align-items: center;
-    margin: 5px 0;
-  }
-  .line-wrapper .label {
-    margin-right: 5px;
-  }
-  .line {
-    flex: 1;
-    border-bottom: 1px dashed #000;
-  }
-
-    /* تنسيقات الطباعة */
-   
-    /* إعدادات الطباعة لتوافق مقاسات A4 */
-    @media print {
-        /* إخفاء العناصر غير المهمة */
-        body * {
-            visibility: hidden;
-        }
-        .invoice-wrapper, .invoice-wrapper * {
-            visibility: visible;
-        }
-        .invoice-container {
-            position: relative;  
-            width: 100% !important;
-            min-height: calc(297mm - 20mm); 
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100% !important;
-            border: none;
-            box-shadow: none;
-            padding: 0 10mm 20mm 10mm; /* ترك هامش سفلي لعدم تقطيع التذييل */
-            /* تجنب قطع الصفحة داخل الفاتورة */
-            page-break-inside: avoid;
-            overflow: visible !important;
-            border: none;
-            box-shadow: none;
-            padding: 0 10mm 20mm 10mm; /* ترك هامش سفلي لعدم تقطيع التذييل */
-            page-break-inside: avoid;
-        }
-        /* يمكن ضبط أبعاد html و body لتكون متوافقة مع A4 */
-         /* تثبيت التذييل في أسفل الفاتورة */
-         .invoice-footer {
-            position: absolute;
-            bottom: 0mm;  /* وضع التذييل على بعد هامش سفلي */
-            left: 0;
-            width: 100%;
-        }
-        .small-summary-table{
-            position: absolute;
-            bottom: 45mm;  /* وضع التذييل على بعد هامش سفلي */
-            left: 0;
-            width: 100%;
-        }
-        html, body {
-            width: 210mm;   /* عرض ورقة A4 */
-            height: 297mm;  /* طول ورقة A4 */
-            margin: 0;
-            padding: 0;
-        }
-        
-        @page {
-            size: A4 portrait;  /* استخدام A4 عمودي */
-            margin: 5mm;       /* هامش مناسب */
-        }
-        /* إخفاء زر الطباعة */
-        .print-button {
-            display: none;
-        }
-    }
-
-
-    
-    /* ===== إعدادات الطباعة (A4 عمودي) ===== */
-    @media print {
-        .invoice-container {
-          width: 100% !important;
-          border: none !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          box-shadow: none !important;
-          page-break-inside: avoid;
-          overflow: visible !important;
-        }
-        html, body {
+  @media print {
+      body * { visibility: hidden; }
+      .voucher-wrapper, .voucher-wrapper * { visibility: visible; }
+      .voucher-wrapper {
+          position: absolute;
+          left: 0;
+          top: 0;
           width: 100%;
-          height: auto;
+          min-height: 100%;
           margin: 0;
-          padding: 0;
-        }
-        @page {
-          size: A4 portrait;
-          margin: 10mm;
-        }
+          padding: 15mm;
+          box-shadow: none;
       }
-
-      .header {  
-        display: flex; /* استخدام فليكس لتنسيق العناصر في نفس السطر */  
-        flex-direction: row; /* عرض العناصر في صف */  
-        justify-content: center;  
-        align-items: center;  
-        font-weight: bold;  
-        line-height: 1.5;  
-    }  
-    
-    .header p {  
-        margin: 0 4px;  
-    }
-
+      .no-print { display: none !important; }
+  }
 </style>
 
-
-<div class="row">
+<div class="row no-print">
     <div class="col-12">
-    <div class="card shadow-sm mb-4">
-       
-
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">{{ title }}</h4>
-            <i class="fas fa-file-invoice-dollar me-2"></i> تفاصيل الفاتورة: {{ invoice.invoice_number }}
-
-            <div>
-
-            
-
-            
-              <!-- زر للطباعة (يمكن ربطه بصفحة طباعة أو استخدام جافاسكريبت window.print()) -->
-              <button type="button" class="btn btn-primary" onclick="window.print();">
-                <span class="tf-icons bx bx-printer"></span>&nbsp; طباعة الفاتورة             
-                 </button>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center" dir="rtl">
+                <h4 class="mb-0">{{ title|default:"سند صرف" }}</h4>
+                <div><i class="fas fa-file-invoice-dollar me-2"></i> تفاصيل السند</div>
+                <button type="button" class="btn btn-primary" onclick="window.print();">
+                    <span class="tf-icons bx bx-printer"></span>&nbsp; طباعة السند             
+                </button>
             </div>
-          </div>
-    </div>
+        </div>
     </div>
 </div>
 
-
-
-<div class="invoice-wrapper" dir="">
-  <div class="invoice-container">
-
-    <!-- فواصل علوية -->
-    <hr>
-    <hr>
-
-                <!-- الجزء العلوي (بيانات الشركة) -->
-                <div style="text-align: center; margin-bottom: 10px; margin-top : 10px; ">
-                   
-                    {% if company.name %}       <h2 style="font-weight: bold; font-size: 22p;">  {{ company.name }}</h2>  {% endif %}
-                        <div  class="header">  
-                           
-                            {% if company.address %} <p>   {{ company.address }} </p> {% endif %}
-
-                            {% if company.fax %} <p>س ت: {{ company.fax }}  </p>  {% endif %}
-
-                            {% if company.phone %}  <p>هاتف: {{ company.phone }}  </p>  {% endif %}
-    
-                            {% if company.vat_number %}   <p>        الرقم الضريبي: {{ company.vat_number }}</p>{% endif %}
-    
-                        </div>  
-                </div>
-   
-
-    <hr>
-    <hr>
-
-    <!-- عنوان السند -->
-    <div class="voucher-title">
-      <p>
-        {% if payment.customer %}
-        {% if payment.payment_type == 'receipt' %}
-          سند قبض من العميل
-        {% elif payment.payment_type == 'refund' %}
-          سند رد مبلغ للعميل
-        {% else %}
-          سند عميل
-        {% endif %}
-      {% elif payment.supplier %}
-        {% if payment.payment_type == 'payment' %}
-          سند صرف 
-        {% elif payment.payment_type == 'refund' %}
-          سند رد مبلغ 
-        {% else %}
-          سند مورد
-        {% endif %}
-      {% else %}
-        سند دفع/قبض
-      {% endif %}
-      </p>
-      
+<div class="voucher-wrapper">
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50px;">
+        <div style="text-align: left; font-size: 13px; line-height: 1.5;">
+            <div style="font-size: 15px; font-weight: bold; color: #1a3c6b; margin-bottom: 2px;">
+                {{ company.name|default:"شركة حافظ الريادة" }}
+            </div>
+            <div>{{ company.address|default:"شارع ابن حسن القدوري، حي الصفاء، جدة" }}</div>
+            <div>{{ company.phone|default:"0581137208" }}</div>
+        </div>
+        <div style="text-align: right;">
+            {% if company.logo %}
+                <img src="{{ company.logo.url }}" alt="Logo" style="max-height: 80px;">
+            {% else %}
+                <img src="{% static 'img/logo.png' %}" alt="Logo" style="max-height: 80px; object-fit: contain;">
+            {% endif %}
+        </div>
     </div>
 
-    <!-- معلومات أساسية (تاريخ، رقم السند) -->
-    <table class="table info-table">
-      <tr>
-        <td class="td"><strong>التاريخ</strong></td>
-        <td class="td">{{ payment.date|date:"d/m/Y" }}</td>
-        <td class="td"><strong>رقم السند</strong></td>
-        <td class="td">{{ payment.voucher_number }}</td>
-      </tr>
-    </table>
+    <!-- Title and Top Info -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+        <!-- Amount Box -->
+        <div style="display: flex; align-items: flex-end; gap: 15px;">
+            <div style="font-weight: normal; font-size: 13px; padding-bottom: 5px; min-width: 50px;">Amount</div>
+            <div>
+                <div style="display: flex; text-align: center; font-size: 10px; margin-bottom: 2px;">
+                    <div style="width: 100px;">SAR/ريال</div>
+                    <div style="width: 80px;">Halala/هللة</div>
+                </div>
+                <div style="display: flex; border: 1px solid #000; text-align: center; height: 26px; line-height: 26px;">
+                    <div style="width: 100px; border-right: 1px solid #000; font-weight: bold; font-size: 14px;" id="sar-val">0</div>
+                    <div style="width: 80px; font-weight: bold; font-size: 14px;" id="halala-val">00</div>
+                </div>
+            </div>
+        </div>
 
-    <!-- جدول الملاحظات -->
-    <table class="table">
-      <tr>
-        <td class="td" style="width: 15%;"><strong>ملاحظات</strong></td>
-        <td class="td">{{ payment.notes|default:"لا توجد ملاحظات" }}</td>
-      </tr>
-    </table>
+        <!-- Center Title -->
+        <div style="text-align: center; margin: 0 10px;">
+            <h2 style="margin: 0; font-size: 24px; font-weight: bold; color: #000;">
+                {% if payment.payment_type == 'payment' %}سند صرف{% elif payment.payment_type == 'refund' %}سند رد مبلغ{% else %}سند مورد{% endif %}
+            </h2>
+            <h3 style="margin: 2px 0 0 0; font-size: 18px; font-weight: bold; color: #000;">
+                {% if payment.payment_type == 'payment' %}Payment Voucher{% elif payment.payment_type == 'refund' %}Refund Voucher{% else %}Supplier Voucher{% endif %}
+            </h3>
+        </div>
 
-    <!-- جدول الحسابات / مدين / دائن -->
-    <table class="table details-table">
-      <thead>
-        <tr>
-          <th>الحسابات</th>
-          <th>مدين</th>
-          <th>دائن</th>
-          <th>ملاحظات</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="td">
-            {% if payment.payment_type == 'payment' %}
-                 #{{ payment.supplier.name }}
-            {% else %}
-                 #{{ payment.supplier.name }}
-            {% endif %}
-          </td>
-          <td class="td">
-            {% if payment.payment_type == 'refund' %}
-              {{ payment.amount|floatformat:2 }}
-            {% else %}
-              0.00
-            {% endif %}
-          </td>
-          <td class="td">
-            {% if payment.payment_type == 'payment' %}
-              {{ payment.amount|floatformat:2 }}
-            {% else %}
-              0.00
-            {% endif %}
-          </td>
-          <td class="td">
-            {% if payment.payment_type == 'payment' %}
-              دفعة من العميل
-            {% else %}
-              رد مبلغ للعميل
-            {% endif %}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+        <!-- No and Date -->
+        <div>
+            <table style="border: none; border-collapse: separate; border-spacing: 12px 2px; font-size: 13px;">
+                <tr>
+                    <td style="text-align: left; padding: 0; font-weight: normal;">No.</td>
+                    <td style="text-align: center; padding: 0; font-weight: normal;">{{ payment.voucher_number }}</td>
+                    <td style="text-align: right; padding: 0; font-weight: normal;" dir="rtl">رقم</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left; padding: 0; font-weight: normal;">Date</td>
+                    <td style="text-align: center; padding: 0; font-weight: normal;">{{ payment.date|date:"Y-m-d" }}</td>
+                    <td style="text-align: right; padding: 0; font-weight: normal;" dir="rtl">تاريخ</td>
+                </tr>
+            </table>
+        </div>
+    </div>
 
-    <!-- جدول إجمالي المدين والدائن -->
-    <table class="table">
-      <tr>
-        <td class="td"><strong>اجمالي المدين</strong></td>
-        <td class="td">{{ total_debit|floatformat:2 }}</td>
-        <td class="td"><strong>اجمالي الدائن</strong></td>
-        <td class="td">{{ total_credit|floatformat:2 }}</td>
-      </tr>
-    </table>
+    <!-- Rows -->
+    <div class="row-flex">
+        <div class="label-en">Paid To</div>
+        <div class="dot-line"></div>
+        <div class="value-text">{{ payment.supplier.name }}</div>
+        <div class="dot-line"></div>
+        <div class="label-ar">يصرف لـ</div>
+    </div>
 
-   
+    <div class="row-flex">
+        <div class="label-en">Invoice No.</div>
+        <div class="dot-line"></div>
+        <div class="value-text">{{ invoice.invoice_number|default:payment.invoice.invoice_number|default:"" }}</div>
+        <div class="dot-line"></div>
+        <div class="label-ar">رقم الفاتورة</div>
+    </div>
 
-  </div><!-- /invoice-container -->
-</div><!-- /invoice-wrapper -->
+    <div class="row-flex">
+        <div class="label-en">Invoice Balance (SAR)</div>
+        <div class="dot-line"></div>
+        <div class="value-text">{{ invoice.remaining_amount|default:payment.amount|floatformat:2 }}</div>
+        <div class="dot-line"></div>
+        <div class="label-ar">رصيد الفاتورة (ريال)</div>
+    </div>
 
-<!-- زر الطباعة -->
+    <!-- The sum of multiline -->
+    <div class="row-flex" style="flex-direction: column; align-items: stretch; margin-bottom: 25px;">
+        <div style="display: flex; align-items: flex-end; width: 100%;">
+            <div class="label-en">The sum of</div>
+            <div class="dot-line"></div>
+            <div class="value-text" id="amount-words-ar"></div>
+            <div class="dot-line"></div>
+            <div class="label-ar">مبلغاً وقدره</div>
+        </div>
+        <div style="display: flex; align-items: flex-end; width: 100%; margin-top: 18px;">
+            <div class="dot-line" style="margin-left: 80px;"></div>
+            <div class="value-text" id="amount-words-en"></div>
+            <div class="dot-line" style="margin-right: 80px;"></div>
+        </div>
+    </div>
+
+    <!-- Cash Box -->
+    <div style="border: 1px solid #eee; padding: 15px 10px 5px 10px; margin-bottom: 30px; border-radius: 4px; background-color: #fafafa;">
+        <div class="row-flex" style="margin-bottom: 0;">
+            <div class="label-en">Cash (SAR)</div>
+            <div class="dot-line" style="border-bottom-color: #888;"></div>
+            <div class="value-text">{{ payment.amount|floatformat:2 }}</div>
+            <div class="dot-line" style="border-bottom-color: #888;"></div>
+            <div class="label-ar">نقدا (ريال)</div>
+        </div>
+    </div>
+
+    <!-- Remaining -->
+    <div class="row-flex">
+        <div class="label-en">Remaining Amount (SAR)</div>
+        <div class="dot-line"></div>
+        <div class="value-text">0.00</div>
+        <div class="dot-line"></div>
+        <div class="label-ar">المبلغ المتبقي (ريال)</div>
+    </div>
+
+    <!-- Signatures -->
+    <div style="display: flex; justify-content: space-between; margin-top: 50px; font-size: 13px;">
+        <!-- Left Block (Accountant) -->
+        <div style="display: flex; align-items: flex-end; width: 33%;">
+            <div style="margin-right: 15px; padding-bottom: 2px;">Accountant</div>
+            <div style="flex-grow: 1; border-bottom: 1px solid #000;"></div>
+        </div>
+
+        <!-- Center Block (Reciever Sign) -->
+        <div style="display: flex; flex-direction: column; align-items: center; width: 34%;">
+            <div style="margin-bottom: 20px;"></div> <!-- visual spacer to align text properly -->
+            <div style="width: 100%; text-align: center; margin-bottom: 2px;">Reciever Sign</div>
+            <div style="display: flex; justify-content: space-between; width: 70%;">
+                <span dir="rtl">المحاسب</span> <span>Received By</span>
+            </div>
+        </div>
+
+        <!-- Right Block (ADMIN / المستلم) -->
+        <div style="display: flex; align-items: flex-end; width: 33%;">
+            <div style="flex-grow: 1; position: relative; border-bottom: 1px solid #000; margin-right: 25px;">
+                <span style="position: absolute; bottom: -20px; text-align: center; left: 0; right: 0;">ADMIN</span>
+            </div>
+            <div style="text-align: right; line-height: 1.3;">
+                <div>المستلم</div>
+                <div>المتلقي</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 60px; font-size: 12px; font-weight: bold;">
+        1/1
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const amountStr = "{{ payment.amount|default:'0' }}";
+        const amount = parseFloat(amountStr.replace(/,/g, ''));
+        const sar = Math.floor(amount);
+        const halala = Math.round((amount - sar) * 100);
+
+        document.getElementById('sar-val').innerText = sar;
+        document.getElementById('halala-val').innerText = halala < 10 ? '0' + halala : halala;
+
+        function toWordsEn(num) {
+            if (num === 0) return 'Zero';
+            const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+            const b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            const n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{1})(\d{2})(\d{1})(\d{2})$/);
+            if (!n) return '';
+            let str = '';
+            str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + ' Million ' : '';
+            str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + ' Hundred ' : '';
+            str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + ' Thousand ' : '';
+            str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + ' Hundred ' : '';
+            str += (n[5] != 0) ? (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) : '';
+            return str.trim();
+        }
+
+        function toWordsAr(num) {
+            if(num === 0) return 'صفر';
+            const ones = ['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+            const tens = ['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+            const hundreds = ['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+            
+            function process3(n) {
+                if(n === 0) return '';
+                let r = '';
+                let h = Math.floor(n/100);
+                let rem = n % 100;
+                if(h > 0) r += hundreds[h];
+                if(h > 0 && rem > 0) r += ' و ';
+                if(rem > 0) {
+                    if(rem < 20) r += ones[rem];
+                    else {
+                        let t = Math.floor(rem/10);
+                        let o = rem % 10;
+                        if(o > 0) r += ones[o] + ' و ' + tens[t];
+                        else r += tens[t];
+                    }
+                }
+                return r;
+            }
+
+            let str = '';
+            let m = Math.floor(num / 1000000);
+            let numAfterM = num % 1000000;
+            let th = Math.floor(numAfterM / 1000);
+            let rem = numAfterM % 1000;
+
+            if (m > 0) {
+                if (m === 1) str += 'مليون و ';
+                else if (m === 2) str += 'مليونان و ';
+                else if (m < 11) str += process3(m) + ' ملايين و ';
+                else str += process3(m) + ' مليون و ';
+            }
+
+            if (th > 0) {
+                if (th === 1) str += 'ألف و ';
+                else if (th === 2) str += 'ألفان و ';
+                else if (th < 11) str += process3(th) + ' آلاف و ';
+                else str += process3(th) + ' ألف و ';
+            }
+
+            if (rem > 0) str += process3(rem);
+
+            str = str.trim();
+            if (str.endsWith(' و')) str = str.substring(0, str.length - 2);
+            
+            return str.trim();
+        }
+
+        let enText = toWordsEn(sar) + " SAR";
+        if(halala > 0) enText += " And " + toWordsEn(halala) + " Halala";
+        
+        let arText = toWordsAr(sar) + " ريال سعودي";
+        if(halala > 0) arText += " و " + toWordsAr(halala) + " هللات";
+        
+        if (sar === 0 && halala === 0) {
+           enText = "Zero SAR";
+           arText = "صفر ريال سعودي";
+        }
+
+        document.getElementById('amount-words-en').innerText = enText;
+        document.getElementById('amount-words-ar').innerText = arText;
+    });
+</script>
 {% endblock %}

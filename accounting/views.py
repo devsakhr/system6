@@ -279,7 +279,7 @@ def customer_payment_list(request):
     عرض قائمة مدفوعات العملاء مع إمكانية البحث والتصفية.
     """
     # جلب جميع المدفوعات مرتبة تنازليًا حسب تاريخ الدفعة (الأحدث أولاً)
-    payments = CustomerPayment.objects.all().order_by('-date')
+    payments = CustomerPayment.objects.all().order_by('-date', '-id')
 
     context = {
         'payments': payments,
@@ -326,7 +326,7 @@ def ajax_search_customer_payments(request):
             pass
 
     # ترتيب تنازلي (الأحدث أولاً)
-    qs = qs.order_by('-id')
+    qs = qs.order_by('-date', '-id')
 
     # تجهيز البيانات للإرجاع بصيغة JSON
     data = []
@@ -464,7 +464,7 @@ def supplier_payment_list(request):
     عرض قائمة مدفوعات العملاء مع إمكانية البحث والتصفية.
     """
     # جلب جميع المدفوعات مرتبة تنازليًا حسب تاريخ الدفعة (الأحدث أولاً)
-    payments = SupplierPayment.objects.all().order_by('-date')
+    payments = SupplierPayment.objects.all().order_by('-date', '-id')
 
     context = {
         'payments': payments,
@@ -511,7 +511,7 @@ def ajax_search_supplier_payments(request):
             pass
 
     # ترتيب تنازلي (الأحدث أولاً)
-    qs = qs.order_by('-id')
+    qs = qs.order_by('-date', '-id')
 
     # تجهيز البيانات للإرجاع بصيغة JSON
     data = []
